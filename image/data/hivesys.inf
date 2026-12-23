@@ -2813,6 +2813,15 @@ HKLM,"SYSTEM\CurrentControlSet\Services\W32Time","Start",0x00010001,0x00000002
 HKLM,"SYSTEM\CurrentControlSet\Services\W32Time","Type",0x00010001,0x00000020
 HKLM,"SYSTEM\CurrentControlSet\Services\Seclogon\Parameters","ServiceDll",0x00020000,"%SystemRoot%\system32\seclogon.dll"
 HKLM,"SYSTEM\CurrentControlSet\Services\Seclogon\Parameters","ServiceMain",0x00000000,"SvcEntry_Seclogon"
+; Interactive users may start it (but not stop or change it), as elevation needs it running
+HKLM,"SYSTEM\CurrentControlSet\Services\Seclogon\Security","Security",0x00000001, \
+    01,00,04,80,14,00,00,00,20,00,00,00,00,00,00,00,2c,00,00,00, \
+    01,01,00,00,00,00,00,05,12,00,00,00,01,01,00,00,00,00,00,05, \
+    12,00,00,00,02,00,5c,00,04,00,00,00,00,00,14,00,fd,01,02,00, \
+    01,01,00,00,00,00,00,05,12,00,00,00,00,00,18,00,ff,01,0f,00, \
+    01,02,00,00,00,00,00,05,20,00,00,00,20,02,00,00,00,00,14,00, \
+    8d,01,02,00,01,01,00,00,00,00,00,05,0b,00,00,00,00,00,14,00, \
+    9d,01,02,00,01,01,00,00,00,00,00,05,04,00,00,00
 
 ; Spooler service
 HKLM,"SYSTEM\CurrentControlSet\Services\Spooler","DependOnService",0x00010000,"RPCSS"
