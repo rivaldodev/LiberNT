@@ -112,6 +112,25 @@ static const SEP_TOKEN_QUESTION SepTokenQuestions[] =
 
 /* PRIVATE FUNCTIONS **********************************************************/
 
+/* An administrator's interactive logon is told apart by the group that only counts against it */
+static
+BOOLEAN
+SepIsLimitedAdministrator(
+    _In_ PTOKEN Token)
+{
+    ULONG i;
+
+    for (i = 0; i < Token->UserAndGroupCount; i++)
+    {
+        if (Token->UserAndGroups[i].Sid == NULL) continue;
+        if (!RtlEqualSid(Token->UserAndGroups[i].Sid, SeAliasAdminsSid)) continue;
+        if (Token->UserAndGroups[i].Attributes & SE_GROUP_USE_FOR_DENY_ONLY)
+            return TRUE;
+    }
+
+    return FALSE;
+}
+
 /* A query may name the caller's own tokens by pseudo handle instead of a handle it opened */
 static
 NTSTATUS
@@ -877,8 +896,9 @@ SepAnswerAboutToken(
             break;
 
         case TokenElevationType:
-            /* TODO: a token is never one of a pair, so it stands on its own */
-            *(PULONG)Buffer = 1;
+            /* TODO: an elevated token is not told apart from one that was never limited */
+            *(PTOKEN_ELEVATION_TYPE)Buffer =
+                SepIsLimitedAdministrator(Token) ? TokenElevationTypeLimited : TokenElevationTypeDefault;
             break;
 
         case TokenElevation:
