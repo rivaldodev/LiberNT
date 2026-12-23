@@ -524,6 +524,9 @@ SeclElevate(
                        (CREATE_NEW_CONSOLE | CREATE_NO_WINDOW |
                         CREATE_NEW_PROCESS_GROUP | CREATE_DEFAULT_ERROR_MODE)) |
                       CREATE_UNICODE_ENVIRONMENT;
+    /* CreateProcessWithLogonW always asks for a console, which would win over a hidden one */
+    if (dwCreationFlags & CREATE_NO_WINDOW)
+        dwCreationFlags &= ~CREATE_NEW_CONSOLE;
 
     if (!CreateProcessAsUserW(hToken,
                               pRequest->ApplicationName,
