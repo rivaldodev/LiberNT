@@ -1,0 +1,12 @@
+LANGUAGE LANG_PORTUGUESE, SUBLANG_PORTUGUESE_BRAZILIAN
+
+STRINGTABLE
+BEGIN
+    IDS_USAGE "Uso: sudo comando | sudo su\r\n"
+    IDS_PASSWORD "Senha: "
+    IDS_WRONG_PASSWORD "Senha incorreta.\r\n"
+    IDS_NO_PASSWORD "Sua conta não tem senha. Crie uma nas Configurações e tente de novo.\r\n"
+    IDS_NOT_ADMIN "Sua conta não é de administrador.\r\n"
+    IDS_FAILED "Não foi possível obter o poder de administrador (erro %1!lu!).\r\n"
+    IDS_CANNOT_RUN "Não foi possível executar %1 (erro %2!lu!).\r\n"
+END

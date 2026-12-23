@@ -1,0 +1,12 @@
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+STRINGTABLE
+BEGIN
+    IDS_USAGE "Usage: sudo command | sudo su\r\n"
+    IDS_PASSWORD "Password: "
+    IDS_WRONG_PASSWORD "Wrong password.\r\n"
+    IDS_NO_PASSWORD "Your account has no password. Create one in Settings, then try again.\r\n"
+    IDS_NOT_ADMIN "Your account is not an administrator.\r\n"
+    IDS_FAILED "Could not get administrator rights (error %1!lu!).\r\n"
+    IDS_CANNOT_RUN "Could not run %1 (error %2!lu!).\r\n"
+END
