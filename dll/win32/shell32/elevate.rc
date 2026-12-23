@@ -1,0 +1,51 @@
+/*
+ * PROJECT:     LiberNT Shell
+ * LICENSE:     GPL-3.0-or-later (https://spdx.org/licenses/GPL-3.0-or-later)
+ * PURPOSE:     Password dialog of an elevated start
+ */
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+IDD_ELEVATE DIALOGEX 0, 0, 240, 112
+STYLE DS_SHELLFONT | DS_MODALFRAME | DS_SETFOREGROUND | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Administrator permission"
+FONT 8, "MS Shell Dlg", 0, 0, 0x0
+BEGIN
+    ICON IDI_SHELL_SECURITY, -1, 7, 7, 21, 20
+    LTEXT "This program wants to run as administrator. Type your password to allow it.", -1, 34, 9, 199, 18
+    EDITTEXT IDC_ELEVATE_COMMAND, 34, 30, 199, 28, ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL
+    LTEXT "&Password:", -1, 34, 68, 50, 10
+    EDITTEXT IDC_ELEVATE_PWD, 88, 66, 145, 14, ES_PASSWORD | ES_AUTOHSCROLL | WS_TABSTOP
+    DEFPUSHBUTTON "OK", IDOK, 129, 91, 50, 14
+    PUSHBUTTON "Cancel", IDCANCEL, 183, 91, 50, 14
+END
+
+STRINGTABLE
+BEGIN
+    IDS_ELEVATE_WRONG_PASSWORD "Wrong password. Try again."
+    IDS_ELEVATE_NO_PASSWORD "Your account has no password. Create one in Settings, then try again."
+    IDS_ELEVATE_NOT_ADMIN "Your account is not an administrator."
+END
+
+LANGUAGE LANG_PORTUGUESE, SUBLANG_PORTUGUESE_BRAZILIAN
+
+IDD_ELEVATE DIALOGEX 0, 0, 240, 112
+STYLE DS_SHELLFONT | DS_MODALFRAME | DS_SETFOREGROUND | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Permissão de administrador"
+FONT 8, "MS Shell Dlg", 0, 0, 0x0
+BEGIN
+    ICON IDI_SHELL_SECURITY, -1, 7, 7, 21, 20
+    LTEXT "Este programa quer ser executado como administrador. Digite sua senha para permitir.", -1, 34, 9, 199, 18
+    EDITTEXT IDC_ELEVATE_COMMAND, 34, 30, 199, 28, ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL
+    LTEXT "&Senha:", -1, 34, 68, 50, 10
+    EDITTEXT IDC_ELEVATE_PWD, 88, 66, 145, 14, ES_PASSWORD | ES_AUTOHSCROLL | WS_TABSTOP
+    DEFPUSHBUTTON "OK", IDOK, 129, 91, 50, 14
+    PUSHBUTTON "Cancelar", IDCANCEL, 183, 91, 50, 14
+END
+
+STRINGTABLE
+BEGIN
+    IDS_ELEVATE_WRONG_PASSWORD "Senha incorreta. Tente de novo."
+    IDS_ELEVATE_NO_PASSWORD "Sua conta não tem senha. Crie uma nas Configurações e tente de novo."
+    IDS_ELEVATE_NOT_ADMIN "Sua conta não é de administrador."
+END

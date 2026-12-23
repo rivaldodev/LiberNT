@@ -432,6 +432,14 @@
 #define IDC_RUNAS_BROWSE    104
 #define IDC_RUNAS_PWD       105
 
+/* Password dialog of an elevated start */
+#define IDD_ELEVATE                   1008
+#define IDC_ELEVATE_COMMAND           100
+#define IDC_ELEVATE_PWD               101
+#define IDS_ELEVATE_WRONG_PASSWORD    60064
+#define IDS_ELEVATE_NO_PASSWORD       60065
+#define IDS_ELEVATE_NOT_ADMIN         60066
+
 /* ShellAbout dialog */
 #define IDD_ABOUT                     2
 #define IDC_ABOUT_ICON                0x3009

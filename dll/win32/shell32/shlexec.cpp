@@ -23,6 +23,7 @@
 #include "precomp.h"
 #include <winbase_undoc.h>
 #include <undocshell.h>
+#include <libernt/seclelev.h>
 
 WINE_DEFAULT_DEBUG_CHANNEL(exec);
 
@@ -663,6 +664,135 @@ static BOOL SHELL_IsTokenElevated(void)
     return bElevated;
 }
 
+static BOOL SHELL_IsTokenLimited(void)
+{
+    TOKEN_ELEVATION_TYPE ElevationType;
+    HANDLE hToken;
+    DWORD cbSize;
+    BOOL bLimited = FALSE;
+
+    if (OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &hToken))
+    {
+        if (GetTokenInformation(hToken, TokenElevationType, &ElevationType, sizeof(ElevationType), &cbSize))
+            bLimited = (ElevationType == TokenElevationTypeLimited);
+        CloseHandle(hToken);
+    }
+    return bLimited;
+}
+
+typedef struct _ELEVATEDLGDATA
+{
+    LPCWSTR Command;
+    WCHAR Password[MAX_PATH];
+} ELEVATEDLGDATA;
+
+static
+INT_PTR
+CALLBACK
+ElevateDlgProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+    ELEVATEDLGDATA *pData = (ELEVATEDLGDATA *)GetWindowLongPtrW(hwnd, DWLP_USER);
+    switch (uMsg)
+    {
+        case WM_INITDIALOG:
+        {
+            SetWindowLongPtrW(hwnd, DWLP_USER, (LPARAM)(pData = (ELEVATEDLGDATA *)lParam));
+            SendDlgItemMessageW(hwnd, IDC_ELEVATE_PWD, EM_LIMITTEXT, _countof(pData->Password)-1, 0);
+            SendDlgItemMessageW(hwnd, IDC_ELEVATE_COMMAND, WM_SETTEXT, 0, (LPARAM)pData->Command);
+            SetFocus(GetDlgItem(hwnd, IDC_ELEVATE_PWD));
+            return FALSE;
+        }
+
+        case WM_COMMAND:
+            switch (LOWORD(wParam))
+            {
+                case IDOK:
+                    SendDlgItemMessageW(hwnd, IDC_ELEVATE_PWD, WM_GETTEXT, _countof(pData->Password), (LPARAM)pData->Password);
+                    SendDlgItemMessageW(hwnd, IDC_ELEVATE_PWD, WM_SETTEXT, 0, (LPARAM)L"");
+                    EndDialog(hwnd, IDOK);
+                    break;
+
+                case IDCANCEL:
+                    EndDialog(hwnd, IDCANCEL);
+                    break;
+            }
+            break;
+    }
+    return FALSE;
+}
+
+static
+HRESULT
+PromptAndRunElevated(
+    _In_opt_ HWND hwnd,
+    _In_ LPWSTR Cmd,
+    _In_ DWORD CreationFlags,
+    _In_opt_ LPWSTR Env,
+    _In_opt_ LPCWSTR Dir,
+    _In_ STARTUPINFOW *pSI,
+    _Out_ PROCESS_INFORMATION *pPI)
+{
+    ELEVATEDLGDATA data;
+    UINT error;
+    INT_PTR dlgret;
+    hwnd = SHELL_GetUsableDialogOwner(hwnd);
+
+again:
+    ZeroMemory(&data, sizeof(data));
+    data.Command = Cmd;
+    dlgret = DialogBoxParamW(shell32_hInstance, MAKEINTRESOURCEW(IDD_ELEVATE),
+                             hwnd, ElevateDlgProc, (LPARAM)&data);
+    if (dlgret == IDCANCEL)
+    {
+        SecureZeroMemory(&data, sizeof(data));
+        SetLastError(ERROR_CANCELLED);
+        pPI->hProcess = NULL;
+        return S_FALSE;
+    }
+    if (dlgret != IDOK)
+    {
+        SecureZeroMemory(&data, sizeof(data));
+        pPI->hProcess = NULL;
+        return E_FAIL;
+    }
+
+    if (CreateProcessWithLogonW(L"", NULL, data.Password, SECL_LOGON_ELEVATE,
+                                NULL, Cmd, CreationFlags, NULL, Dir, pSI, pPI))
+        error = ERROR_SUCCESS;
+    else
+        error = GetLastError();
+    SecureZeroMemory(&data, sizeof(data));
+
+    switch (error)
+    {
+        case ERROR_SUCCESS:
+            return S_OK;
+
+        case ERROR_LOGON_FAILURE:
+            ShellMessageBoxW(shell32_hInstance, hwnd, MAKEINTRESOURCEW(IDS_ELEVATE_WRONG_PASSWORD),
+                             MAKEINTRESOURCEW(IDS_RUNAS_VERB), MB_OK | MB_ICONWARNING);
+            goto again;
+
+        case ERROR_ACCOUNT_RESTRICTION:
+            ShellMessageBoxW(shell32_hInstance, hwnd, MAKEINTRESOURCEW(IDS_ELEVATE_NO_PASSWORD),
+                             MAKEINTRESOURCEW(IDS_RUNAS_VERB), MB_OK | MB_ICONWARNING);
+            break;
+
+        case ERROR_ACCESS_DENIED:
+            ShellMessageBoxW(shell32_hInstance, hwnd, MAKEINTRESOURCEW(IDS_ELEVATE_NOT_ADMIN),
+                             MAKEINTRESOURCEW(IDS_RUNAS_VERB), MB_OK | MB_ICONWARNING);
+            break;
+
+        default:
+            SetLastError(error);
+            pPI->hProcess = NULL;
+            return HRESULT_FROM_WIN32(error);
+    }
+    SetLastError(ERROR_CANCELLED);
+    pPI->hProcess = NULL;
+    return S_FALSE;
+}
+
 static UINT_PTR SHELL_ExecuteW(const WCHAR *lpCmd, WCHAR *env, BOOL shWait,
                                const SHELLEXECUTEINFOW *psei, LPSHELLEXECUTEINFOW psei_out)
 {
@@ -727,21 +857,33 @@ static UINT_PTR SHELL_ExecuteW(const WCHAR *lpCmd, WCHAR *env, BOOL shWait,
     }
 
     BOOL createdProcess;
+    HRESULT hr = S_OK;
     if (psei->lpVerb && !StrCmpIW(L"runas", psei->lpVerb) && !SHELL_IsTokenElevated())
     {
-        HRESULT hr = PromptAndRunProcessAs(psei->hwnd, (LPWSTR)lpCmd, dwCreationFlags,
-                                                 env, lpDirectory, &startup, &info);
+        if (SHELL_IsTokenLimited())
+            hr = PromptAndRunElevated(psei->hwnd, (LPWSTR)lpCmd, dwCreationFlags,
+                                      env, lpDirectory, &startup, &info);
+        else
+            hr = PromptAndRunProcessAs(psei->hwnd, (LPWSTR)lpCmd, dwCreationFlags,
+                                       env, lpDirectory, &startup, &info);
         createdProcess = hr == S_OK;
-        if (hr == S_FALSE)
-        {
-            retval = 33; // Pretend cancel is success.
-            goto done;
-        }
     }
     else
     {
         createdProcess = CreateProcessW(NULL, (LPWSTR)lpCmd, NULL, NULL, FALSE,
                                         dwCreationFlags, env, lpDirectory, &startup, &info);
+        if (!createdProcess && GetLastError() == ERROR_ELEVATION_REQUIRED)
+        {
+            hr = PromptAndRunElevated(psei->hwnd, (LPWSTR)lpCmd, dwCreationFlags,
+                                      env, lpDirectory, &startup, &info);
+            createdProcess = hr == S_OK;
+        }
+    }
+
+    if (hr == S_FALSE)
+    {
+        retval = 33; // Pretend cancel is success.
+        goto done;
     }
 
     if (createdProcess)
