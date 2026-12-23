@@ -14,6 +14,7 @@ list(APPEND SOURCE
     authport.c
     database.c
     dssetup.c
+    limited.c
     lookup.c
     lsarpc.c
     lsasrv.c

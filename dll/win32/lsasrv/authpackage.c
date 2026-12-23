@@ -7,6 +7,7 @@
  */
 
 #include "lsasrv.h"
+#include "limited.h"
 
 #include <ntsecapi.h>
 
@@ -1368,6 +1369,41 @@ LsapAddIntegrityGroup(
 }
 
 static
+BOOLEAN
+LsapIsElevationEnabled(VOID)
+{
+    HKEY Key;
+    DWORD Value = 0;
+    DWORD Type;
+    DWORD Size = sizeof(Value);
+    BOOLEAN Enabled = FALSE;
+
+    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE,
+                      L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+                      0,
+                      KEY_QUERY_VALUE,
+                      &Key) != ERROR_SUCCESS)
+        return FALSE;
+
+    if (RegQueryValueExW(Key,
+                         L"EnableLUA",
+                         NULL,
+                         &Type,
+                         (LPBYTE)&Value,
+                         &Size) == ERROR_SUCCESS &&
+        Type == REG_DWORD &&
+        Size == sizeof(DWORD) &&
+        Value == 1)
+    {
+        Enabled = TRUE;
+    }
+
+    RegCloseKey(Key);
+    return Enabled;
+}
+
+
+static
 NTSTATUS
 LsapSetTokenOwner(
     IN PVOID TokenInformation,
@@ -1389,9 +1425,11 @@ LsapSetTokenOwner(
         {
             if (EqualSid(TokenInfo1->Groups->Groups[i].Sid, LsapAdministratorsSid))
             {
-                TokenInfo1->Groups->Groups[i].Attributes |= SE_GROUP_OWNER;
                 if (TokenInfo1->Groups->Groups[i].Attributes & SE_GROUP_ENABLED)
+                {
+                    TokenInfo1->Groups->Groups[i].Attributes |= SE_GROUP_OWNER;
                     OwnerSid = &TokenInfo1->Groups->Groups[i];
+                }
                 break;
             }
         }
@@ -1785,6 +1823,7 @@ LsapLogonUser(PLSA_API_MSG RequestMsg,
     BOOLEAN S4UIdentify = FALSE;
     BOOLEAN Msv1_0Package;
     BOOLEAN PackageCalled = FALSE;
+    BOOLEAN Limited = FALSE;
     ULONG MessageType = 0;
     NTSTATUS Status;
 
@@ -2000,6 +2039,20 @@ LsapLogonUser(PLSA_API_MSG RequestMsg,
     if (!NT_SUCCESS(Status))
         goto done;
 
+    if (TokenInformationType == LsaTokenInformationV1 &&
+        !S4ULogon &&
+        (LogonType == Interactive ||
+         LogonType == Unlock ||
+         LogonType == RemoteInteractive ||
+         LogonType == CachedInteractive ||
+         LogonType == CachedRemoteInteractive ||
+         LogonType == CachedUnlock) &&
+        LsapIsElevationEnabled())
+    {
+        Limited = LsapLimitGroups(((PLSA_TOKEN_INFORMATION_V1)TokenInformation)->Groups,
+                                  ((PLSA_TOKEN_INFORMATION_V1)TokenInformation)->User.User.Sid);
+    }
+
     Status = LsapSetTokenOwner(TokenInformation,
                                TokenInformationType);
     if (!NT_SUCCESS(Status))
@@ -2023,6 +2076,9 @@ LsapLogonUser(PLSA_API_MSG RequestMsg,
         ERR("LsapSetPrivileges() failed (Status 0x%08lx)\n", Status);
         goto done;
     }
+
+    if (Limited)
+        LsapLimitPrivileges(((PLSA_TOKEN_INFORMATION_V1)TokenInformation)->Privileges);
 
     if (TokenInformationType == LsaTokenInformationNull)
     {
