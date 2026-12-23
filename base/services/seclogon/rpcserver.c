@@ -343,6 +343,7 @@ SeclElevate(
     SID_NAME_USE SidType;
     BOOL bImpersonating = FALSE;
     BOOL bAdmin = FALSE;
+    BOOL bNoPassword;
     ULONG i;
 
     if (!SeclOpenCaller(hBinding,
@@ -457,11 +458,7 @@ SeclElevate(
         goto cleanup;
     }
 
-    if (pRequest->Password == NULL || pRequest->Password[0] == L'\0')
-    {
-        dwError = ERROR_ACCOUNT_RESTRICTION;
-        goto cleanup;
-    }
+    bNoPassword = pRequest->Password == NULL || pRequest->Password[0] == L'\0';
 
     if (!LookupAccountSidW(NULL,
                            pCallerUser->User.Sid,
@@ -477,7 +474,7 @@ SeclElevate(
 
     if (!LogonUserExExW(User,
                         Domain,
-                        pRequest->Password,
+                        bNoPassword ? L"" : pRequest->Password,
                         LOGON32_LOGON_BATCH,
                         LOGON32_PROVIDER_DEFAULT,
                         LogonGroup.GroupCount != 0 ? &LogonGroup : NULL,
@@ -489,6 +486,13 @@ SeclElevate(
     {
         dwError = GetLastError();
         Sleep(2000);
+        goto cleanup;
+    }
+
+    if (bNoPassword)
+    {
+        /* The empty password is right, but it must never give administrator rights */
+        dwError = ERROR_ACCOUNT_RESTRICTION;
         goto cleanup;
     }
 
