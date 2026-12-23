@@ -15,6 +15,22 @@
 
 WINE_DEFAULT_DEBUG_CHANNEL(seclogon);
 
+/* Exported by advapi32, but in no public header */
+BOOL
+WINAPI
+LogonUserExExW(
+    _In_ PCWSTR lpszUsername,
+    _In_opt_ PCWSTR lpszDomain,
+    _In_opt_ PCWSTR lpszPassword,
+    _In_ DWORD dwLogonType,
+    _In_ DWORD dwLogonProvider,
+    _In_opt_ PTOKEN_GROUPS pTokenGroups,
+    _Out_opt_ PHANDLE phToken,
+    _Out_opt_ PSID *ppLogonSid,
+    _Out_opt_ PVOID *ppProfileBuffer,
+    _Out_opt_ LPDWORD pdwProfileLength,
+    _Out_opt_ PQUOTA_LIMITS pQuotaLimits);
+
 /* FUNCTIONS *****************************************************************/
 
 
@@ -311,6 +327,8 @@ SeclElevate(
     PTOKEN_USER pCallerUser = NULL;
     PTOKEN_GROUPS pCallerGroups = NULL;
     PTOKEN_USER pTokenUser = NULL;
+    TOKEN_GROUPS LogonGroup = {0};
+    WCHAR DefaultDesktop[] = L"WinSta0\\Default";
     BYTE AdministratorsSid[SECURITY_MAX_SID_SIZE];
     DWORD SessionId = 0;
     DWORD dwError = ERROR_SUCCESS;
@@ -423,7 +441,14 @@ SeclElevate(
         if (EqualSid(pCallerGroups->Groups[i].Sid, AdministratorsSid))
         {
             bAdmin = TRUE;
-            break;
+        }
+        else if ((pCallerGroups->Groups[i].Attributes & SE_GROUP_LOGON_ID) == SE_GROUP_LOGON_ID)
+        {
+            /* The caller's logon SID is what opens its window station and desktop to the new process */
+            LogonGroup.GroupCount = 1;
+            LogonGroup.Groups[0].Sid = pCallerGroups->Groups[i].Sid;
+            LogonGroup.Groups[0].Attributes = SE_GROUP_MANDATORY | SE_GROUP_ENABLED |
+                                              SE_GROUP_ENABLED_BY_DEFAULT;
         }
     }
     if (!bAdmin)
@@ -450,12 +475,17 @@ SeclElevate(
         goto cleanup;
     }
 
-    if (!LogonUserW(User,
-                    Domain,
-                    pRequest->Password,
-                    LOGON32_LOGON_BATCH,
-                    LOGON32_PROVIDER_DEFAULT,
-                    &hToken))
+    if (!LogonUserExExW(User,
+                        Domain,
+                        pRequest->Password,
+                        LOGON32_LOGON_BATCH,
+                        LOGON32_PROVIDER_DEFAULT,
+                        LogonGroup.GroupCount != 0 ? &LogonGroup : NULL,
+                        &hToken,
+                        NULL,
+                        NULL,
+                        NULL,
+                        NULL))
     {
         dwError = GetLastError();
         Sleep(2000);
@@ -518,7 +548,8 @@ SeclElevate(
 
     ZeroMemory(&StartupInfo, sizeof(StartupInfo));
     StartupInfo.cb = sizeof(StartupInfo);
-    StartupInfo.lpDesktop = pRequest->Desktop;
+    /* A console caller names no desktop, and a new logon would then get a station nobody sees */
+    StartupInfo.lpDesktop = pRequest->Desktop != NULL ? pRequest->Desktop : DefaultDesktop;
 
     dwCreationFlags = (pRequest->dwCreationFlags &
                        (CREATE_NEW_CONSOLE | CREATE_NO_WINDOW |
