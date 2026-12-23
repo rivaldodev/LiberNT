@@ -143,7 +143,12 @@ jobs:
         [ "$LIVE_CD" = "true" ] && [ "$BUILD_TYPE" != "debug" ] && TARGETS=liberntiso
         [ "${{matrix.arch}}" = "i386" ] && [ "$BUILD_TYPE" != "debug" ] && TARGETS="$TARGETS liberntimg"
         echo "IMAGE_TARGETS=$TARGETS" >> "$GITHUB_ENV"
-        ninja -C ${{steps.configure.outputs.outdir}} $TARGETS -k0
+        # The log needs an account to be read; the errors are repeated in an annotation, which does not
+        set -o pipefail
+        if ! ninja -C ${{steps.configure.outputs.outdir}} $TARGETS -k0 2>&1 | tee build.log; then
+          echo "::error title=Build errors::$(grep -E 'error:|error LNK|undefined (symbol|reference)|multiple definition|CMake Error|^FAILED:' build.log | cut -c1-300 | awk '!s[$0]++' | head -60 | sed 's/%/%25/g; s/\r//g' | awk '{printf "%s%%0A", $0}')"
+          exit 1
+        fi
 
     # FIXME: SignPath refuses every request ("Invalid URL for GitHub API"); the images stay unsigned until it signs again
     - name: Print ccache statistics
