@@ -8,8 +8,10 @@
 /* INCLUDES *****************************************************************/
 
 #include "precomp.h"
+#include <libernt/seclelev.h>
 
 #include <seclogon_s.h>
+#include <wchar.h>
 
 WINE_DEFAULT_DEBUG_CHANNEL(seclogon);
 
@@ -291,6 +293,319 @@ SeclCreateTokenProcess(
 }
 
 
+/* Runs a process elevated for the caller itself: only the password is taken on trust, never a name, token or environment */
+static
+DWORD
+SeclElevate(
+    _In_ handle_t hBinding,
+    _In_ SECL_REQUEST *pRequest,
+    _Out_ SECL_RESPONSE *pResponse)
+{
+    HANDLE hCaller = NULL;
+    HANDLE hClientToken = NULL;
+    HANDLE hToken = NULL;
+    PROCESS_INFORMATION ProcessInfo = {0};
+    PROFILEINFOW ProfileInfo = {0};
+    PVOID pEnvironment = NULL;
+    STARTUPINFOW StartupInfo;
+    PTOKEN_USER pCallerUser = NULL;
+    PTOKEN_GROUPS pCallerGroups = NULL;
+    PTOKEN_USER pTokenUser = NULL;
+    BYTE AdministratorsSid[SECURITY_MAX_SID_SIZE];
+    DWORD SessionId = 0;
+    DWORD dwError = ERROR_SUCCESS;
+    DWORD dwLastError;
+    DWORD dwLength;
+    DWORD dwCreationFlags;
+    DWORD cbAdministratorsSid = sizeof(AdministratorsSid);
+    DWORD cchUser = MAX_PATH;
+    DWORD cchDomain = MAX_PATH;
+    WCHAR User[MAX_PATH];
+    WCHAR Domain[MAX_PATH];
+    SID_NAME_USE SidType;
+    BOOL bImpersonating = FALSE;
+    BOOL bAdmin = FALSE;
+    ULONG i;
+
+    if (!SeclOpenCaller(hBinding,
+                        pRequest->dwProcessId,
+                        PROCESS_DUP_HANDLE,
+                        &hCaller,
+                        &SessionId))
+    {
+        dwError = GetLastError();
+        goto cleanup;
+    }
+
+    if (RpcImpersonateClient(hBinding) != RPC_S_OK)
+    {
+        dwError = ERROR_ACCESS_DENIED;
+        goto cleanup;
+    }
+    bImpersonating = TRUE;
+
+    if (!OpenThreadToken(GetCurrentThread(), TOKEN_QUERY, TRUE, &hClientToken))
+    {
+        dwError = GetLastError();
+        goto cleanup;
+    }
+
+    if (!GetTokenInformation(hClientToken, TokenUser, NULL, 0, &dwLength))
+    {
+        dwLastError = GetLastError();
+        if (dwLastError != ERROR_INSUFFICIENT_BUFFER)
+        {
+            dwError = dwLastError;
+            goto cleanup;
+        }
+    }
+    else
+    {
+        dwError = ERROR_INVALID_PARAMETER;
+        goto cleanup;
+    }
+
+    pCallerUser = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, dwLength);
+    if (pCallerUser == NULL)
+    {
+        dwError = ERROR_NOT_ENOUGH_MEMORY;
+        goto cleanup;
+    }
+
+    if (!GetTokenInformation(hClientToken, TokenUser, pCallerUser, dwLength, &dwLength))
+    {
+        dwError = GetLastError();
+        goto cleanup;
+    }
+
+    if (!GetTokenInformation(hClientToken, TokenGroups, NULL, 0, &dwLength))
+    {
+        dwLastError = GetLastError();
+        if (dwLastError != ERROR_INSUFFICIENT_BUFFER)
+        {
+            dwError = dwLastError;
+            goto cleanup;
+        }
+    }
+    else
+    {
+        dwError = ERROR_INVALID_PARAMETER;
+        goto cleanup;
+    }
+
+    pCallerGroups = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, dwLength);
+    if (pCallerGroups == NULL)
+    {
+        dwError = ERROR_NOT_ENOUGH_MEMORY;
+        goto cleanup;
+    }
+
+    if (!GetTokenInformation(hClientToken, TokenGroups, pCallerGroups, dwLength, &dwLength))
+    {
+        dwError = GetLastError();
+        goto cleanup;
+    }
+
+    RpcRevertToSelf();
+    bImpersonating = FALSE;
+
+    if (!CreateWellKnownSid(WinBuiltinAdministratorsSid,
+                            NULL,
+                            AdministratorsSid,
+                            &cbAdministratorsSid))
+    {
+        dwError = GetLastError();
+        goto cleanup;
+    }
+
+    for (i = 0; i < pCallerGroups->GroupCount; i++)
+    {
+        if (EqualSid(pCallerGroups->Groups[i].Sid, AdministratorsSid))
+        {
+            bAdmin = TRUE;
+            break;
+        }
+    }
+    if (!bAdmin)
+    {
+        dwError = ERROR_ACCESS_DENIED;
+        goto cleanup;
+    }
+
+    if (pRequest->Password == NULL || pRequest->Password[0] == L'\0')
+    {
+        dwError = ERROR_ACCOUNT_RESTRICTION;
+        goto cleanup;
+    }
+
+    if (!LookupAccountSidW(NULL,
+                           pCallerUser->User.Sid,
+                           User,
+                           &cchUser,
+                           Domain,
+                           &cchDomain,
+                           &SidType))
+    {
+        dwError = GetLastError();
+        goto cleanup;
+    }
+
+    if (!LogonUserW(User,
+                    Domain,
+                    pRequest->Password,
+                    LOGON32_LOGON_BATCH,
+                    LOGON32_PROVIDER_DEFAULT,
+                    &hToken))
+    {
+        dwError = GetLastError();
+        Sleep(2000);
+        goto cleanup;
+    }
+
+    if (!GetTokenInformation(hToken, TokenUser, NULL, 0, &dwLength))
+    {
+        dwLastError = GetLastError();
+        if (dwLastError != ERROR_INSUFFICIENT_BUFFER)
+        {
+            dwError = dwLastError;
+            goto cleanup;
+        }
+    }
+    else
+    {
+        dwError = ERROR_INVALID_PARAMETER;
+        goto cleanup;
+    }
+
+    pTokenUser = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, dwLength);
+    if (pTokenUser == NULL)
+    {
+        dwError = ERROR_NOT_ENOUGH_MEMORY;
+        goto cleanup;
+    }
+
+    if (!GetTokenInformation(hToken, TokenUser, pTokenUser, dwLength, &dwLength))
+    {
+        dwError = GetLastError();
+        goto cleanup;
+    }
+
+    if (!EqualSid(pTokenUser->User.Sid, pCallerUser->User.Sid))
+    {
+        dwError = ERROR_ACCESS_DENIED;
+        goto cleanup;
+    }
+
+    if (!SetTokenInformation(hToken, TokenSessionId, &SessionId, sizeof(SessionId)))
+    {
+        dwError = GetLastError();
+        goto cleanup;
+    }
+
+    ProfileInfo.dwSize = sizeof(ProfileInfo);
+    ProfileInfo.lpUserName = User;
+    if (!LoadUserProfileW(hToken, &ProfileInfo))
+    {
+        dwError = GetLastError();
+        goto cleanup;
+    }
+
+    if (!CreateEnvironmentBlock(&pEnvironment, hToken, FALSE))
+    {
+        dwError = GetLastError();
+        goto cleanup;
+    }
+
+    ZeroMemory(&StartupInfo, sizeof(StartupInfo));
+    StartupInfo.cb = sizeof(StartupInfo);
+    StartupInfo.lpDesktop = pRequest->Desktop;
+
+    dwCreationFlags = (pRequest->dwCreationFlags &
+                       (CREATE_NEW_CONSOLE | CREATE_NO_WINDOW |
+                        CREATE_NEW_PROCESS_GROUP | CREATE_DEFAULT_ERROR_MODE)) |
+                      CREATE_UNICODE_ENVIRONMENT;
+
+    if (!CreateProcessAsUserW(hToken,
+                              pRequest->ApplicationName,
+                              pRequest->CommandLine,
+                              NULL,
+                              NULL,
+                              FALSE,
+                              dwCreationFlags,
+                              pEnvironment,
+                              pRequest->CurrentDirectory,
+                              &StartupInfo,
+                              &ProcessInfo))
+    {
+        dwError = GetLastError();
+        goto cleanup;
+    }
+
+    if (!DuplicateHandle(GetCurrentProcess(),
+                         ProcessInfo.hProcess,
+                         hCaller,
+                         (PHANDLE)&pResponse->hProcess,
+                         SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION,
+                         FALSE,
+                         0))
+    {
+        dwError = GetLastError();
+        goto cleanup;
+    }
+
+    if (!DuplicateHandle(GetCurrentProcess(),
+                         ProcessInfo.hThread,
+                         hCaller,
+                         (PHANDLE)&pResponse->hThread,
+                         SYNCHRONIZE | THREAD_QUERY_LIMITED_INFORMATION,
+                         FALSE,
+                         0))
+    {
+        dwError = GetLastError();
+        goto cleanup;
+    }
+
+    pResponse->dwProcessId = ProcessInfo.dwProcessId;
+    pResponse->dwThreadId = ProcessInfo.dwThreadId;
+
+cleanup:
+    if (bImpersonating)
+        RpcRevertToSelf();
+
+    if (pEnvironment != NULL)
+        DestroyEnvironmentBlock(pEnvironment);
+
+    if (ProfileInfo.hProfile != NULL)
+        UnloadUserProfile(hToken, ProfileInfo.hProfile);
+
+    if (hToken != NULL)
+        CloseHandle(hToken);
+
+    if (ProcessInfo.hThread != NULL)
+        CloseHandle(ProcessInfo.hThread);
+
+    if (ProcessInfo.hProcess != NULL)
+        CloseHandle(ProcessInfo.hProcess);
+
+    if (hClientToken != NULL)
+        CloseHandle(hClientToken);
+
+    if (hCaller != NULL)
+        CloseHandle(hCaller);
+
+    if (pTokenUser != NULL)
+        HeapFree(GetProcessHeap(), 0, pTokenUser);
+
+    if (pCallerGroups != NULL)
+        HeapFree(GetProcessHeap(), 0, pCallerGroups);
+
+    if (pCallerUser != NULL)
+        HeapFree(GetProcessHeap(), 0, pCallerUser);
+
+    return dwError;
+}
+
+
 VOID
 __stdcall
 SeclCreateProcessWithLogonW(
@@ -319,13 +634,19 @@ SeclCreateProcessWithLogonW(
     {
         TRACE("Username: '%S'\n", pRequest->Username);
         TRACE("Domain: '%S'\n", pRequest->Domain);
-        TRACE("Password: '%S'\n", pRequest->Password);
         TRACE("ApplicationName: '%S'\n", pRequest->ApplicationName);
         TRACE("CommandLine: '%S'\n", pRequest->CommandLine);
         TRACE("CurrentDirectory: '%S'\n", pRequest->CurrentDirectory);
         TRACE("LogonFlags: 0x%lx\n", pRequest->dwLogonFlags);
         TRACE("CreationFlags: 0x%lx\n", pRequest->dwCreationFlags);
         TRACE("ProcessId: %lu\n", pRequest->dwProcessId);
+    }
+
+    if (pRequest != NULL && pResponse != NULL &&
+        (pRequest->dwLogonFlags & SECL_LOGON_ELEVATE))
+    {
+        pResponse->dwError = SeclElevate(hBinding, pRequest, pResponse);
+        goto end;
     }
 
     if (!SeclOpenCaller(hBinding,
@@ -478,4 +799,9 @@ done:
 
     if (pResponse != NULL)
         pResponse->dwError = dwError;
+
+end:
+    if (pRequest != NULL && pRequest->Password != NULL)
+        SecureZeroMemory(pRequest->Password,
+                         (wcslen(pRequest->Password) + 1) * sizeof(WCHAR));
 }
