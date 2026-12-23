@@ -27,7 +27,26 @@ static void WriteText(HANDLE Output, const WCHAR *Text, DWORD Length)
     }
     else
     {
-        WriteFile(Output, Text, Length * sizeof(WCHAR), &Written, NULL);
+        UINT CodePage = GetConsoleOutputCP();
+        int ByteLength = WideCharToMultiByte(CodePage, 0, Text, Length,
+                                             NULL, 0, NULL, NULL);
+        CHAR *Buffer;
+
+        if (ByteLength == 0)
+        {
+            return;
+        }
+        Buffer = HeapAlloc(GetProcessHeap(), 0, ByteLength);
+        if (Buffer == NULL)
+        {
+            return;
+        }
+        if (WideCharToMultiByte(CodePage, 0, Text, Length,
+                                Buffer, ByteLength, NULL, NULL) != 0)
+        {
+            WriteFile(Output, Buffer, ByteLength, &Written, NULL);
+        }
+        HeapFree(GetProcessHeap(), 0, Buffer);
     }
 }
 
@@ -128,6 +147,68 @@ static HANDLE OpenConsoleDevice(const WCHAR *Name, BOOL Inherit)
                        OPEN_EXISTING, 0, NULL);
 }
 
+static BOOL OpenChildHandles(DWORD ProcessId, const DWORD Numbers[3],
+                             HANDLE Handles[3])
+{
+    HANDLE Parent = NULL;
+    DWORD Index;
+
+    Handles[0] = NULL;
+    Handles[1] = NULL;
+    Handles[2] = NULL;
+
+    if (Numbers[0] != 0 || Numbers[1] != 0 || Numbers[2] != 0)
+    {
+        Parent = OpenProcess(PROCESS_DUP_HANDLE, FALSE, ProcessId);
+        if (Parent == NULL)
+        {
+            return FALSE;
+        }
+    }
+
+    for (Index = 0; Index < 3; ++Index)
+    {
+        if (Numbers[Index] == 0)
+        {
+            const WCHAR *Name = Index == 0 ? L"CONIN$" : L"CONOUT$";
+
+            Handles[Index] = OpenConsoleDevice(Name, TRUE);
+            if (Handles[Index] == INVALID_HANDLE_VALUE)
+            {
+                Handles[Index] = NULL;
+                goto Fail;
+            }
+        }
+        else if (!DuplicateHandle(Parent, ULongToHandle(Numbers[Index]),
+                                  GetCurrentProcess(), &Handles[Index], 0,
+                                  TRUE, DUPLICATE_SAME_ACCESS))
+        {
+            goto Fail;
+        }
+    }
+
+    if (Parent != NULL)
+    {
+        CloseHandle(Parent);
+    }
+    return TRUE;
+
+Fail:
+    if (Parent != NULL)
+    {
+        CloseHandle(Parent);
+    }
+    for (Index = 0; Index < 3; ++Index)
+    {
+        if (Handles[Index] != NULL &&
+            Handles[Index] != INVALID_HANDLE_VALUE)
+        {
+            CloseHandle(Handles[Index]);
+        }
+    }
+    return FALSE;
+}
+
 static BOOL WINAPI IgnoreControl(DWORD ControlType)
 {
     return TRUE;
@@ -165,7 +246,7 @@ static DWORD RunCommand(const WCHAR *Command)
     {
         DWORD Error = GetLastError();
         HeapFree(GetProcessHeap(), 0, Copy);
-        PrintResource(GetStdHandle(STD_OUTPUT_HANDLE), IDS_CANNOT_RUN,
+        PrintResource(GetStdHandle(STD_ERROR_HANDLE), IDS_CANNOT_RUN,
                       Command, Error);
         return 1;
     }
@@ -214,7 +295,20 @@ static WCHAR *GetShellCommand(void)
     return QuoteString(Path);
 }
 
-static SIZE_T FormatPid(DWORD Value, WCHAR *Buffer)
+static DWORD GetRedirectedHandle(DWORD StdHandle)
+{
+    HANDLE Handle = GetStdHandle(StdHandle);
+    DWORD Mode;
+
+    if (Handle == NULL || Handle == INVALID_HANDLE_VALUE ||
+        GetConsoleMode(Handle, &Mode))
+    {
+        return 0;
+    }
+    return HandleToULong(Handle);
+}
+
+static SIZE_T FormatNumber(DWORD Value, WCHAR *Buffer)
 {
     WCHAR Reverse[10];
     SIZE_T Count = 0;
@@ -238,15 +332,28 @@ static SIZE_T FormatPid(DWORD Value, WCHAR *Buffer)
 static WCHAR *BuildChildCommandLine(const WCHAR *ModulePath,
                                     const WCHAR *Command)
 {
-    WCHAR Pid[16];
-    SIZE_T PidLength = FormatPid(GetCurrentProcessId(), Pid);
+    WCHAR Numbers[4][11];
+    SIZE_T Lengths[4];
     SIZE_T ModuleLength = wcslen(ModulePath);
     SIZE_T CommandLength = wcslen(Command);
-    SIZE_T Characters = ModuleLength + CommandLength + PidLength + 13;
-    WCHAR *Result = HeapAlloc(GetProcessHeap(), 0,
-                              Characters * sizeof(WCHAR));
+    SIZE_T Characters = ModuleLength + CommandLength + 16;
+    SIZE_T Index;
+    WCHAR *Result;
     WCHAR *Position;
 
+    Lengths[0] = FormatNumber(GetCurrentProcessId(), Numbers[0]);
+    Lengths[1] = FormatNumber(GetRedirectedHandle(STD_INPUT_HANDLE),
+                              Numbers[1]);
+    Lengths[2] = FormatNumber(GetRedirectedHandle(STD_OUTPUT_HANDLE),
+                              Numbers[2]);
+    Lengths[3] = FormatNumber(GetRedirectedHandle(STD_ERROR_HANDLE),
+                              Numbers[3]);
+    for (Index = 0; Index < 4; ++Index)
+    {
+        Characters += Lengths[Index];
+    }
+
+    Result = HeapAlloc(GetProcessHeap(), 0, Characters * sizeof(WCHAR));
     if (Result == NULL)
     {
         return NULL;
@@ -261,9 +368,12 @@ static WCHAR *BuildChildCommandLine(const WCHAR *ModulePath,
     CopyMemory(Position, L"--child", 7 * sizeof(WCHAR));
     Position += 7;
     *Position++ = L' ';
-    CopyMemory(Position, Pid, PidLength * sizeof(WCHAR));
-    Position += PidLength;
-    *Position++ = L' ';
+    for (Index = 0; Index < 4; ++Index)
+    {
+        CopyMemory(Position, Numbers[Index], Lengths[Index] * sizeof(WCHAR));
+        Position += Lengths[Index];
+        *Position++ = L' ';
+    }
     CopyMemory(Position, Command, CommandLength * sizeof(WCHAR));
     Position += CommandLength;
     *Position = L'\0';
@@ -415,13 +525,20 @@ int wmain(int argc, wchar_t *argv[])
         return 1;
     }
 
-    if (Elevated && argc >= 4 && wcscmp(argv[1], L"--child") == 0)
+    if (Elevated && argc >= 7 && wcscmp(argv[1], L"--child") == 0)
     {
         DWORD ProcessId = wcstoul(argv[2], NULL, 10);
+        DWORD Numbers[3];
         const WCHAR *RawCommand = GetCommandLineW();
-        HANDLE Input;
-        HANDLE Output;
+        HANDLE Handles[3];
 
+        Numbers[0] = wcstoul(argv[3], NULL, 10);
+        Numbers[1] = wcstoul(argv[4], NULL, 10);
+        Numbers[2] = wcstoul(argv[5], NULL, 10);
+
+        RawCommand = NextArgument(RawCommand);
+        RawCommand = NextArgument(RawCommand);
+        RawCommand = NextArgument(RawCommand);
         RawCommand = NextArgument(RawCommand);
         RawCommand = NextArgument(RawCommand);
         RawCommand = NextArgument(RawCommand);
@@ -433,37 +550,33 @@ int wmain(int argc, wchar_t *argv[])
             return 1;
         }
 
-        Input = OpenConsoleDevice(L"CONIN$", TRUE);
-        if (Input == INVALID_HANDLE_VALUE)
+        if (!OpenChildHandles(ProcessId, Numbers, Handles))
         {
             return 1;
         }
-        Output = OpenConsoleDevice(L"CONOUT$", TRUE);
-        if (Output == INVALID_HANDLE_VALUE)
+        if (!SetStdHandle(STD_INPUT_HANDLE, Handles[0]) ||
+            !SetStdHandle(STD_OUTPUT_HANDLE, Handles[1]) ||
+            !SetStdHandle(STD_ERROR_HANDLE, Handles[2]))
         {
-            CloseHandle(Input);
-            return 1;
-        }
-        if (!SetStdHandle(STD_INPUT_HANDLE, Input) ||
-            !SetStdHandle(STD_OUTPUT_HANDLE, Output) ||
-            !SetStdHandle(STD_ERROR_HANDLE, Output))
-        {
-            CloseHandle(Output);
-            CloseHandle(Input);
+            CloseHandle(Handles[2]);
+            CloseHandle(Handles[1]);
+            CloseHandle(Handles[0]);
             return 1;
         }
 
         SetConsoleCtrlHandler(NULL, FALSE);
         if (!SetConsoleCtrlHandler(IgnoreControl, TRUE))
         {
-            CloseHandle(Output);
-            CloseHandle(Input);
+            CloseHandle(Handles[2]);
+            CloseHandle(Handles[1]);
+            CloseHandle(Handles[0]);
             return 1;
         }
 
         ExitCode = RunCommand(Command);
-        CloseHandle(Output);
-        CloseHandle(Input);
+        CloseHandle(Handles[2]);
+        CloseHandle(Handles[1]);
+        CloseHandle(Handles[0]);
         return ExitCode;
     }
 
