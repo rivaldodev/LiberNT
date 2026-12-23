@@ -259,7 +259,7 @@ STDMETHODIMP_(NTSTATUS) CHdaWaveRTStream::AllocateAudioBuffer(ULONG RequestedSiz
     *AudioBufferMdl = m_Mdl;
     *ActualSize = (ULONG)m_BufferSize;
     *OffsetFromFirstPage = 0;
-    *CacheType = MmCached;
+    *CacheType = MmWriteCombined;
     return STATUS_SUCCESS;
 }
 
@@ -295,7 +295,7 @@ STDMETHODIMP_(NTSTATUS) CHdaWaveRTStream::AllocateBufferWithNotification(ULONG N
     *AudioBufferMdl = m_Mdl;
     *ActualSize = (ULONG)m_BufferSize;
     *OffsetFromFirstPage = (ULONG)Offset;
-    *CacheType = MmCached;
+    *CacheType = MmWriteCombined;
     return STATUS_SUCCESS;
 }
 
