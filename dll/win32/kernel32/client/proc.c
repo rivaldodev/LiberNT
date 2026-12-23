@@ -3453,6 +3453,43 @@ BasepIsBlankImage(
     return (Header == 0) || (Header == MAXULONG);
 }
 
+/* A limited administrator cannot start a program whose manifest asks for more; the shell asks for the password instead */
+static BOOL BasepNeedsElevation(_In_ LPCWSTR ImagePath)
+{
+    HANDLE Token;
+    TOKEN_ELEVATION_TYPE Type;
+    ULONG Length;
+    ACTCTXW ActCtx;
+    HANDLE Handle;
+    ACTIVATION_CONTEXT_RUN_LEVEL_INFORMATION Info;
+    SIZE_T Size;
+    NTSTATUS Status;
+    BOOL Result;
+
+    if (!NT_SUCCESS(NtOpenProcessToken(NtCurrentProcess(), TOKEN_QUERY, &Token)))
+        return FALSE;
+    Status = NtQueryInformationToken(Token, TokenElevationType, &Type, sizeof(Type), &Length);
+    NtClose(Token);
+    if (!NT_SUCCESS(Status) || Type != TokenElevationTypeLimited)
+        return FALSE;
+
+    RtlZeroMemory(&ActCtx, sizeof(ActCtx));
+    ActCtx.cbSize = sizeof(ActCtx);
+    ActCtx.dwFlags = ACTCTX_FLAG_RESOURCE_NAME_VALID;
+    ActCtx.lpSource = ImagePath;
+    ActCtx.lpResourceName = (LPCWSTR)CREATEPROCESS_MANIFEST_RESOURCE_ID;
+    Handle = CreateActCtxW(&ActCtx);
+    if (Handle == INVALID_HANDLE_VALUE)
+        return FALSE;
+
+    RtlZeroMemory(&Info, sizeof(Info));
+    Result = QueryActCtxW(0, Handle, NULL, RunlevelInformationInActivationContext, &Info, sizeof(Info), &Size);
+    ReleaseActCtx(Handle);
+    return Result &&
+           (Info.RunLevel == ACTCTX_RUN_LEVEL_REQUIRE_ADMIN ||
+            Info.RunLevel == ACTCTX_RUN_LEVEL_HIGHEST_AVAILABLE);
+}
+
 /*
  * @implemented
  */
@@ -5144,6 +5181,12 @@ StartScan:
     /* Only a 16-bit program still has its virtual machine prepared between the steps below */
     if (!VdmBinaryType && !VdmReserve)
     {
+        if (!hUserToken && BasepNeedsElevation(lpApplicationName))
+        {
+            SetLastError(ERROR_ELEVATION_REQUIRED);
+            Result = FALSE;
+            goto Quickie;
+        }
         Result = BasepCreateUserProcess(hUserToken, TokenHandle, JobHandle, &PathName, lpApplicationName, lpCommandLine, lpEnvironment, lpCurrentDirectory, &StartupInfo, dwCreationFlags | NoWindow, bInheritHandles, lpProcessAttributes, lpThreadAttributes, ParameterFlags, Flags, ParentProcess, InheritHandleList, InheritHandleCount, &PriorityClass, &ExtendedAttributes, AppCompatData, AppCompatDataSize, lpProcessInformation);
         goto Quickie;
     }
