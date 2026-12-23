@@ -897,7 +897,7 @@ SepAnswerAboutToken(
 
         case TokenElevationType:
             /* TODO: an elevated token is not told apart from one that was never limited */
-            *(PTOKEN_ELEVATION_TYPE)Buffer =
+            *(TOKEN_ELEVATION_TYPE *)Buffer =
                 SepIsLimitedAdministrator(Token) ? TokenElevationTypeLimited : TokenElevationTypeDefault;
             break;
 
