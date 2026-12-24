@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {pr: fences, sha: 29234febdcc329d12ba79e2015551d0115e68365, compiler: clang, arch: amd64, targets: dxgkrnl, tests: dxgkrnl.monitored_fence_completion}
+          - {pr: fences, sha: 7ba24bf6360c3acd7c539d7d8c91693d141f309c, compiler: clang, arch: amd64, targets: dxgkrnl, tests: dxgkrnl.monitored_fence_completion}
     name: ${{matrix.pr}} ${{matrix.arch}} tests
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -102,7 +102,8 @@ jobs:
       run: |
         . "$HOME/.local/opt/rosbe/rosbe-env.sh"
         ninja -C "$OUT" psdk xdk
-        ninja -C "$OUT" host_tests_build > host-tests.log 2>&1 || { echo "::notice::not every host test of the tree built"; grep -E 'error:|FAILED' host-tests.log | cut -c1-300 | head -20; }
+        ninja -C "$OUT" host_tests_build > host-tests.log 2>&1 || { echo "::notice::not every host test of the tree built"; grep -E -A8 'error:|FAILED|CMake Error' host-tests.log | cut -c1-300 | head -60; }
+        test -f "$OUT/host-tests/build.ninja" || { tail -40 host-tests.log; exit 1; }
         run() {
           R=0
           for t in $1; do
@@ -118,5 +119,7 @@ jobs:
         echo "== old rule, expected to fail"
         git show HEAD~2:drivers/directx/dxgkrnl/fence_core.c > drivers/directx/dxgkrnl/fence_core.c
         git diff --stat
-        run "${{matrix.tests}}" && { echo "::error::the old rule passed"; FAILED=1; } || true
+        run "${{matrix.tests}}" > old.log 2>&1 && { echo "::error::the old rule passed"; FAILED=1; } || true
+        cat old.log
+        grep -q "60 checks, 8 failures" old.log || { echo "::error::the old rule did not fail as expected"; FAILED=1; }
         exit $FAILED
