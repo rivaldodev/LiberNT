@@ -1,0 +1,114 @@
+name: PR check
+on:
+  push:
+    branches: [pr-check-bitvise]
+
+concurrency:
+  group: pr-check
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {compiler: clang, arch: amd64}
+          - {compiler: gcc, arch: i386}
+          - {compiler: clang, arch: arm64, profile: profile_raspberry}
+    name: ${{matrix.arch}}
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Free disk space
+      run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+
+    - name: Source checkout (USER handle table)
+      uses: actions/checkout@v6
+      with:
+        ref: 750dc027d2a15f975db4e00d226caa50dde95f15
+
+    - name: Install host build tools
+      run: |
+        # The runner image lists Microsoft's package repository, which can refuse access; the build needs nothing from it.
+        sudo grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f
+        # Every Ubuntu mirror can answer 503 for a minute or more; the whole install is retried after a pause.
+        for attempt in 1 2 3 4; do
+          if sudo apt-get update && sudo apt-get install -y cmake ninja-build flex bison ccache wget xz-utils tar python3-mako python3-yaml python3-packaging glslang-tools msitools; then
+            break
+          fi
+          if [ "$attempt" -eq 4 ]; then
+            exit 1
+          fi
+          sleep $((30 * attempt))
+        done
+
+    - name: Compute RosBE bootstrap SHA
+      id: rosbe_spec
+      run: |
+        curl -fsSL https://raw.githubusercontent.com/LiberNT/libernt-build-toolchain/main/rosbe-unix-bootstrap.sh -o /tmp/rosbe-bootstrap.sh
+        echo "sha=$(sha1sum /tmp/rosbe-bootstrap.sh | awk '{print $1}')" >> "$GITHUB_OUTPUT"
+
+    - name: Restore RosBE
+      id: cache_rosbe
+      uses: actions/cache/restore@v5
+      with:
+        path: ~/.local/opt/rosbe
+        key: rosbe-${{runner.os}}-${{steps.rosbe_spec.outputs.sha}}
+
+    - name: Install RosBE
+      if: ${{ steps.cache_rosbe.outputs.cache-hit != 'true' }}
+      run: |
+        # A release download can time out for minutes, longer than the bootstrap's own retries; it starts from a clean tree.
+        for attempt in 1 2 3 4; do
+          if sh /tmp/rosbe-bootstrap.sh; then
+            break
+          fi
+          if [ "$attempt" -eq 4 ]; then
+            exit 1
+          fi
+          sleep $((60 * attempt))
+        done
+
+    - name: Configure
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: |
+        . "$HOME/.local/opt/rosbe/rosbe-env.sh"
+        FLAGS="--${{matrix.compiler}} -DBOOTLOADER_DEBUG_PORT=FILE"
+        [ -n "${{matrix.profile}}" ] && FLAGS="$FLAGS -DLNTCONFIG_PROFILE=${{matrix.profile}} -DPREINSTALL_IMAGE_SIZE_MB=4096"
+        ./configure.sh $FLAGS -a ${{matrix.arch}} -DREACTOS_TARGET_NT=0xA00
+        ENV_NAME=$([ "${{matrix.compiler}}" = "clang" ] && echo Clang || echo GCC)
+        echo "OUT=output-$ENV_NAME-${{matrix.arch}}-debug" >> "$GITHUB_ENV"
+
+    - name: Build the USER handle table change
+      run: |
+        . "$HOME/.local/opt/rosbe/rosbe-env.sh"
+        git rev-parse HEAD
+        ninja -C "$OUT" win32k user32_apitest
+
+    - name: Build the Curve25519 change
+      if: ${{ !cancelled() && env.OUT != '' }}
+      run: |
+        . "$HOME/.local/opt/rosbe/rosbe-env.sh"
+        git fetch --depth 1 origin ff5dd71b7fbac4876ee62017ca24686e8873b914
+        git checkout --detach ff5dd71b7fbac4876ee62017ca24686e8873b914
+        git rev-parse HEAD
+        ninja -C "$OUT" bcrypt bcrypt_apitest
+
+    - name: Collect the test programs
+      run: |
+        mkdir tests-out
+        find "$OUT" -name 'user32_apitest.exe' -exec cp {} tests-out/ \;
+        find "$OUT" -name 'bcrypt_apitest.exe' -exec cp {} tests-out/ \;
+        sha256sum tests-out/*
+
+    - name: Upload the test programs
+      uses: actions/upload-artifact@v7
+      with:
+        name: tests-${{matrix.arch}}
+        path: tests-out
+        retention-days: 7
