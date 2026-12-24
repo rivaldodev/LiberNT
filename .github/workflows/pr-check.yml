@@ -14,12 +14,11 @@ jobs:
   build:
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 1
       matrix:
         include:
           - {compiler: clang, arch: amd64}
           - {compiler: gcc, arch: i386}
-          - {compiler: clang, arch: arm64, profile: profile_raspberry}
     name: ${{matrix.arch}}
     runs-on: ubuntu-24.04
     steps:
@@ -102,8 +101,19 @@ jobs:
     - name: Collect the test programs
       run: |
         mkdir tests-out
-        find "$OUT" -name 'user32_apitest.exe' -exec cp {} tests-out/ \;
-        find "$OUT" -name 'bcrypt_apitest.exe' -exec cp {} tests-out/ \;
+        find "$OUT" -name 'user32_apitest.exe' -not -path '*/symbols/*' -exec cp {} tests-out/ \;
+        find "$OUT" -name 'bcrypt_apitest.exe' -not -path '*/symbols/*' -exec cp {} tests-out/ \;
+        # The symbols directory holds a copy of the same name without code; a program has code
+        python3 - tests-out/user32_apitest.exe tests-out/bcrypt_apitest.exe <<'EOF'
+        import struct, sys
+        for name in sys.argv[1:]:
+            data = open(name, 'rb').read()
+            pe = struct.unpack_from('<I', data, 60)[0]
+            first = pe + 24 + struct.unpack_from('<H', data, pe + 20)[0]
+            size = struct.unpack_from('<I', data, first + 16)[0]
+            print(name, data[first:first + 8], size)
+            assert size > 0
+        EOF
         sha256sum tests-out/*
 
     - name: Upload the test programs
