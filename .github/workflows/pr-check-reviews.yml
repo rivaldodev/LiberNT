@@ -20,9 +20,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {pr: handles, sha: 068f74c7aa3d8f86a18055904bf994f98bf3af93, compiler: clang, arch: amd64, targets: win32k, old: subsystems, tests: win32k.user_handle_table, near: win32k.video_callout win32k.printscreen_snap}
-          - {pr: oid, sha: 93a4062b5d417b3b82887d96eb5aab3ebeab720b, compiler: clang, arch: amd64, targets: ndis, old: drivers, tests: ndis.ndis6_oid_queue, near: ndis.ndis6_shutdown ndis.ndis6_queued_start ndis.ndis6_restart_in_place ndis.wdi_connection_settings}
-          - {pr: wifi, sha: c7c06bf4492a0fd9ffe53a2383b31502208f2ea3, compiler: clang, arch: amd64, targets: ndis nwifi, old: drivers, tests: ndis.ndis6_sg_offset nwifi.tx_headroom nwifi.tx_retreat, near: ndis.ndis6_shutdown ndis.ndis6_queued_start}
+          - {pr: oid, sha: f540bc25390f0bffe718c94db9e0c660ac9ee8fe, compiler: clang, arch: amd64, targets: ndis, old: drivers/network/ndis, bases: a124aa99cfec7e0e5a0000d9bce65a6d85cd9ea8 93a4062b5d417b3b82887d96eb5aab3ebeab720b, tests: ndis.ndis6_oid_queue, near: ndis.ndis6_shutdown ndis.ndis6_queued_start ndis.ndis6_restart_in_place ndis.wdi_connection_settings}
+          - {pr: oid, sha: f540bc25390f0bffe718c94db9e0c660ac9ee8fe, compiler: gcc, arch: i386, targets: ndis}
+          - {pr: oid, sha: f540bc25390f0bffe718c94db9e0c660ac9ee8fe, compiler: clang, arch: arm64, profile: profile_raspberry, targets: ndis}
+          - {pr: wifi, sha: 221b6e545a9d326cd34d4347a4efd9cdcf84efc4, compiler: clang, arch: amd64, targets: ndis nwifi, old: drivers/network/ndis drivers/network/nwifi, bases: 4d742b475c80121216dfcffb2aac0f4b2bcf34a0, tests: ndis.ndis6_sg_offset nwifi.tx_headroom nwifi.tx_retreat, near: ndis.ndis6_shutdown ndis.ndis6_queued_start}
     name: ${{matrix.pr}} ${{matrix.arch}} tests
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -101,6 +102,7 @@ jobs:
         ninja -C "$OUT" ${{matrix.targets}}
 
     - name: Run the host tests
+      if: matrix.tests
       run: |
         . "$HOME/.local/opt/rosbe/rosbe-env.sh"
         ninja -C "$OUT" psdk xdk
@@ -121,10 +123,13 @@ jobs:
         SUM="$SUM%0Aneighbours"
         echo "== neighbours"
         run "${{matrix.near}}" || FAILED=1
-        SUM="$SUM%0Aold code"
-        echo "== old code, expected to fail"
-        git checkout HEAD~2 -- ${{matrix.old}}
-        run "${{matrix.tests}}" && echo "::warning::the old code passed" || true
+        for b in ${{matrix.bases}}; do
+          SUM="$SUM%0Aold code $b"
+          echo "== old code $b, expected to fail"
+          git fetch -q --depth 1 origin $b
+          git checkout $b -- ${{matrix.old}}
+          run "${{matrix.tests}}" && echo "::warning::the old code passed" || true
+        done
         echo "::notice title=Totals::$SUM"
         exit $FAILED
 
