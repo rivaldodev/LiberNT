@@ -1,0 +1,124 @@
+name: PR check reviews
+on:
+  push:
+    branches: [pr-check-reviews]
+
+concurrency:
+  group: pr-check-reviews
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {pr: handles, sha: 068f74c7aa3d8f86a18055904bf994f98bf3af93, compiler: clang, arch: amd64, targets: win32k, old: subsystems, tests: win32k.user_handle_table, near: win32k.video_callout win32k.printscreen_snap}
+          - {pr: oid, sha: 93a4062b5d417b3b82887d96eb5aab3ebeab720b, compiler: clang, arch: amd64, targets: ndis, old: drivers, tests: ndis.ndis6_oid_queue, near: ndis.ndis6_shutdown ndis.ndis6_queued_start ndis.ndis6_restart_in_place ndis.wdi_connection_settings}
+          - {pr: wifi, sha: c7c06bf4492a0fd9ffe53a2383b31502208f2ea3, compiler: clang, arch: amd64, targets: ndis nwifi, old: drivers, tests: ndis.ndis6_sg_offset nwifi.tx_headroom nwifi.tx_retreat, near: ndis.ndis6_shutdown ndis.ndis6_queued_start}
+    name: ${{matrix.pr}} ${{matrix.arch}} tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    # The host tests need a compiler that accepts flexible array members in unions, GCC 15 or newer
+    container: ubuntu:26.04
+    steps:
+    - name: Prepare the container
+      run: |
+        apt-get update && apt-get install -y sudo git curl ca-certificates build-essential python3
+        git config --global --add safe.directory '*'
+        gcc --version | head -1
+
+    - name: Source checkout
+      uses: actions/checkout@v6
+      with:
+        ref: ${{matrix.sha}}
+        fetch-depth: 3
+
+    - name: Install host build tools
+      run: |
+        # The runner image lists Microsoft's package repository, which can refuse access; the build needs nothing from it.
+        sudo grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f || true
+        # Every Ubuntu mirror can answer 503 for a minute or more; the whole install is retried after a pause.
+        for attempt in 1 2 3 4; do
+          if sudo apt-get update && sudo apt-get install -y cmake ninja-build flex bison ccache wget xz-utils tar python3-mako python3-yaml python3-packaging glslang-tools msitools; then
+            break
+          fi
+          if [ "$attempt" -eq 4 ]; then
+            exit 1
+          fi
+          sleep $((30 * attempt))
+        done
+
+    - name: Compute RosBE bootstrap SHA
+      id: rosbe_spec
+      run: |
+        curl -fsSL https://raw.githubusercontent.com/LiberNT/libernt-build-toolchain/main/rosbe-unix-bootstrap.sh -o /tmp/rosbe-bootstrap.sh
+        echo "sha=$(sha1sum /tmp/rosbe-bootstrap.sh | awk '{print $1}')" >> "$GITHUB_OUTPUT"
+
+    - name: Restore RosBE
+      id: cache_rosbe
+      uses: actions/cache/restore@v5
+      with:
+        path: ~/.local/opt/rosbe
+        key: rosbe-${{runner.os}}-${{steps.rosbe_spec.outputs.sha}}
+
+    - name: Install RosBE
+      if: ${{ steps.cache_rosbe.outputs.cache-hit != 'true' }}
+      run: |
+        # A release download can time out for minutes, longer than the bootstrap's own retries; it starts from a clean tree.
+        for attempt in 1 2 3 4; do
+          if sh /tmp/rosbe-bootstrap.sh; then
+            break
+          fi
+          if [ "$attempt" -eq 4 ]; then
+            exit 1
+          fi
+          sleep $((60 * attempt))
+        done
+
+    - name: Configure
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: |
+        . "$HOME/.local/opt/rosbe/rosbe-env.sh"
+        FLAGS="--${{matrix.compiler}} -DBOOTLOADER_DEBUG_PORT=FILE"
+        [ -n "${{matrix.profile}}" ] && FLAGS="$FLAGS -DLNTCONFIG_PROFILE=${{matrix.profile}} -DPREINSTALL_IMAGE_SIZE_MB=4096"
+        ./configure.sh $FLAGS -a ${{matrix.arch}} -DREACTOS_TARGET_NT=0xA00
+        ENV_NAME=$([ "${{matrix.compiler}}" = "clang" ] && echo Clang || echo GCC)
+        echo "OUT=output-$ENV_NAME-${{matrix.arch}}-debug" >> "$GITHUB_ENV"
+
+    - name: Build
+      run: |
+        . "$HOME/.local/opt/rosbe/rosbe-env.sh"
+        git rev-parse HEAD
+        ninja -C "$OUT" ${{matrix.targets}}
+
+    - name: Run the host tests
+      run: |
+        . "$HOME/.local/opt/rosbe/rosbe-env.sh"
+        ninja -C "$OUT" psdk xdk
+        ninja -C "$OUT" host_tests_build > host-tests.log 2>&1 || { echo "::notice::not every host test of the tree built"; grep -E 'error:|FAILED' host-tests.log | cut -c1-300 | head -20; }
+        run() {
+          R=0
+          for t in $1; do
+            cmake --build "$OUT/host-tests" --target "$(echo "$t" | tr . _)" || R=1
+            ctest --test-dir "$OUT/host-tests" -R "^$t\$" --no-tests=error -V || R=1
+          done
+          return $R
+        }
+        echo "== this head $(git rev-parse HEAD)"
+        run "${{matrix.tests}}" && FAILED=0 || FAILED=1
+        echo "== neighbours"
+        run "${{matrix.near}}" || FAILED=1
+        echo "== old code, expected to fail"
+        git checkout HEAD~2 -- ${{matrix.old}}
+        run "${{matrix.tests}}" && echo "::warning::the old code passed" || true
+        exit $FAILED
+
