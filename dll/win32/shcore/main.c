@@ -3109,6 +3109,32 @@ HRESULT WINAPI CreateStreamOverRandomAccessStream(IUnknown *stream, REFIID riid,
 }
 #endif
 
+/* Unlike RegGetValue, SHRegGetValue still refuses to look for a REG_EXPAND_SZ value that it would expand */
+static BOOL valid_value_flags(SRRF flags)
+{
+    return !(flags & SRRF_RT_REG_EXPAND_SZ) || (flags & SRRF_NOEXPAND) || (flags & SRRF_RT_ANY) == SRRF_RT_ANY;
+}
+
+LSTATUS WINAPI SHRegGetValueA(HKEY key, LPCSTR subkey, LPCSTR value, SRRF flags, DWORD *type, void *data, DWORD *size)
+{
+    TRACE("%p %s %s %#lx %p %p %p\n", key, debugstr_a(subkey), debugstr_a(value), flags, type, data, size);
+
+    if (!valid_value_flags(flags))
+        return ERROR_INVALID_PARAMETER;
+
+    return RegGetValueA(key, subkey, value, flags, type, data, size);
+}
+
+LSTATUS WINAPI SHRegGetValueW(HKEY key, LPCWSTR subkey, LPCWSTR value, SRRF flags, DWORD *type, void *data, DWORD *size)
+{
+    TRACE("%p %s %s %#lx %p %p %p\n", key, debugstr_w(subkey), debugstr_w(value), flags, type, data, size);
+
+    if (!valid_value_flags(flags))
+        return ERROR_INVALID_PARAMETER;
+
+    return RegGetValueW(key, subkey, value, flags, type, data, size);
+}
+
 LSTATUS WINAPI SHRegGetValueFromHKCUHKLM(PCWSTR path, PCWSTR value, SRRF flags,
                                          DWORD *type, void *data, DWORD *size)
 {
@@ -3118,14 +3144,14 @@ LSTATUS WINAPI SHRegGetValueFromHKCUHKLM(PCWSTR path, PCWSTR value, SRRF flags,
     TRACE("%s %s %#lx %p %p %p\n", debugstr_w(path), debugstr_w(value), flags,
           type, data, size);
 
-    status = RegGetValueW(HKEY_CURRENT_USER, path, value, flags, type, data, size);
+    status = SHRegGetValueW(HKEY_CURRENT_USER, path, value, flags, type, data, size);
     if (status != ERROR_FILE_NOT_FOUND)
         return status;
 
     if (size)
         *size = initial;
 
-    return RegGetValueW(HKEY_LOCAL_MACHINE, path, value, flags, type, data, size);
+    return SHRegGetValueW(HKEY_LOCAL_MACHINE, path, value, flags, type, data, size);
 }
 
 BOOL WINAPI SHRegGetBoolValueFromHKCUHKLM(PCWSTR path, PCWSTR value, BOOL default_value)

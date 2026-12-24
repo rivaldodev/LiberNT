@@ -182,6 +182,58 @@ static void TestStringBuffer(HKEY Key, const BUFFER_CASE *Case)
         CheckTermination(Case->Name, Case->Type, Data, Size, Case->BufferSize);
 }
 
+typedef struct _FILTER_CASE
+{
+    PCWSTR Name;
+    DWORD Flags;
+    LONG Status;
+    DWORD Type;
+    PCWSTR Text;
+} FILTER_CASE;
+
+static const WCHAR FilterText[] = L"%LNTREGGETVALUE%\\a";
+
+static const FILTER_CASE FilterCases[] =
+{
+    { L"FilterSz", RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ, ERROR_SUCCESS, REG_SZ, FilterText },
+    { L"FilterExpandSz", RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ, ERROR_SUCCESS, REG_SZ, L"expanded\\a" },
+    { L"Dword", RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ, ERROR_UNSUPPORTED_TYPE, REG_DWORD, NULL },
+    { L"FilterSz", RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ | RRF_NOEXPAND, ERROR_SUCCESS, REG_SZ, FilterText },
+    { L"FilterExpandSz", RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ | RRF_NOEXPAND, ERROR_SUCCESS, REG_EXPAND_SZ, FilterText },
+    { L"FilterSz", RRF_RT_REG_EXPAND_SZ, ERROR_UNSUPPORTED_TYPE, REG_SZ, NULL },
+    { L"FilterExpandSz", RRF_RT_REG_EXPAND_SZ, ERROR_UNSUPPORTED_TYPE, REG_SZ, NULL },
+    { L"Dword", RRF_RT_REG_EXPAND_SZ | RRF_RT_REG_DWORD, ERROR_SUCCESS, REG_DWORD, NULL },
+};
+
+static void TestExpandFilter(HKEY Key, const FILTER_CASE *Case)
+{
+    WCHAR Data[64];
+    CHAR DataA[64], NameA[32], TextA[64];
+    DWORD Type = 0xDEADBEEF;
+    DWORD Size = sizeof(Data);
+    LONG Status;
+
+    memset(Data, 0, sizeof(Data));
+    Status = RegGetValueW(Key, NULL, Case->Name, Case->Flags, &Type, Data, &Size);
+    ok(Status == Case->Status, "%ls/%#lx: RegGetValueW returned %ld\n", Case->Name, Case->Flags, Status);
+    ok(Type == Case->Type, "%ls/%#lx: RegGetValueW got type %lu\n", Case->Name, Case->Flags, Type);
+    if (Case->Text)
+        ok(!wcscmp(Data, Case->Text), "%ls/%#lx: RegGetValueW got '%ls'\n", Case->Name, Case->Flags, Data);
+
+    WideCharToMultiByte(CP_ACP, 0, Case->Name, -1, NameA, sizeof(NameA), NULL, NULL);
+    memset(DataA, 0, sizeof(DataA));
+    Type = 0xDEADBEEF;
+    Size = sizeof(DataA);
+    Status = RegGetValueA(Key, NULL, NameA, Case->Flags, &Type, DataA, &Size);
+    ok(Status == Case->Status, "%s/%#lx: RegGetValueA returned %ld\n", NameA, Case->Flags, Status);
+    ok(Type == Case->Type, "%s/%#lx: RegGetValueA got type %lu\n", NameA, Case->Flags, Type);
+    if (Case->Text)
+    {
+        WideCharToMultiByte(CP_ACP, 0, Case->Text, -1, TextA, sizeof(TextA), NULL, NULL);
+        ok(!strcmp(DataA, TextA), "%s/%#lx: RegGetValueA got '%s'\n", NameA, Case->Flags, DataA);
+    }
+}
+
 START_TEST(RegGetValue)
 {
     BYTE Data[32];
@@ -225,6 +277,15 @@ START_TEST(RegGetValue)
 
     for (Index = 0; Index < _countof(BufferCases); Index++)
         TestStringBuffer(Key, &BufferCases[Index]);
+
+    Status = RegSetValueExW(Key, L"FilterSz", 0, REG_SZ, (const BYTE *)FilterText, sizeof(FilterText));
+    ok(Status == ERROR_SUCCESS, "RegSetValueExW returned %ld\n", Status);
+    Status = RegSetValueExW(Key, L"FilterExpandSz", 0, REG_EXPAND_SZ, (const BYTE *)FilterText, sizeof(FilterText));
+    ok(Status == ERROR_SUCCESS, "RegSetValueExW returned %ld\n", Status);
+    ok(SetEnvironmentVariableW(L"LNTREGGETVALUE", L"expanded"), "SetEnvironmentVariableW failed %lu\n", GetLastError());
+    for (Index = 0; Index < _countof(FilterCases); Index++)
+        TestExpandFilter(Key, &FilterCases[Index]);
+    SetEnvironmentVariableW(L"LNTREGGETVALUE", NULL);
 
     Type = 0xDEADBEEF;
     Size = sizeof(Data);

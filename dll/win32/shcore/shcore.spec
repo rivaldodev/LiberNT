@@ -71,8 +71,8 @@
 @ stdcall SHRegGetIntW(ptr wstr long)
 @ stdcall SHRegGetPathA(long str str ptr long)
 @ stdcall SHRegGetPathW(long wstr wstr ptr long)
-@ stdcall SHRegGetValueA(long str str long ptr ptr ptr) advapi32.RegGetValueA
-@ stdcall SHRegGetValueW(long wstr wstr long ptr ptr ptr) advapi32.RegGetValueW
+@ stdcall SHRegGetValueA(long str str long ptr ptr ptr)
+@ stdcall SHRegGetValueW(long wstr wstr long ptr ptr ptr)
 @ stdcall SHRegSetPathA(long str str str long)
 @ stdcall SHRegSetPathW(long wstr wstr wstr long)
 @ stdcall SHReleaseThreadRef()
