@@ -24,6 +24,7 @@ jobs:
           - {pr: wifi, sha: bb8ed4148b3b30cbb80bbd3ab28e17f15915a807, compiler: clang, arch: amd64, targets: ndis nwifi, tests: ndis.ndis6_sg_offset nwifi.tx_headroom}
     name: ${{matrix.pr}} ${{matrix.arch}} tests
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     # The host tests need a compiler that accepts flexible array members in unions, GCC 15 or newer
     container: ubuntu:26.04
     steps:
@@ -42,7 +43,7 @@ jobs:
     - name: Install host build tools
       run: |
         # The runner image lists Microsoft's package repository, which can refuse access; the build needs nothing from it.
-        sudo grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f
+        sudo grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f || true
         # Every Ubuntu mirror can answer 503 for a minute or more; the whole install is retried after a pause.
         for attempt in 1 2 3 4; do
           if sudo apt-get update && sudo apt-get install -y cmake ninja-build flex bison ccache wget xz-utils tar python3-mako python3-yaml python3-packaging glslang-tools msitools; then
@@ -125,10 +126,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {pr: wifi, sha: bb8ed4148b3b30cbb80bbd3ab28e17f15915a807, compiler: gcc, arch: i386, targets: ndis nwifi}
-          - {pr: wifi, sha: bb8ed4148b3b30cbb80bbd3ab28e17f15915a807, compiler: clang, arch: arm64, profile: profile_raspberry, targets: ndis nwifi}
+          - {pr: uptime, sha: 075ddea2670775b9d6945857c43fb97a0e45d703, compiler: gcc, arch: i386, targets: ndis}
+          - {pr: uptime, sha: 075ddea2670775b9d6945857c43fb97a0e45d703, compiler: clang, arch: amd64, targets: ndis}
+          - {pr: uptime, sha: 075ddea2670775b9d6945857c43fb97a0e45d703, compiler: clang, arch: arm64, profile: profile_raspberry, targets: ndis}
     name: ${{matrix.pr}} ${{matrix.arch}}
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
     - name: Source checkout
       uses: actions/checkout@v6
@@ -138,7 +141,7 @@ jobs:
     - name: Install host build tools
       run: |
         # The runner image lists Microsoft's package repository, which can refuse access; the build needs nothing from it.
-        sudo grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f
+        sudo grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f || true
         # Every Ubuntu mirror can answer 503 for a minute or more; the whole install is retried after a pause.
         for attempt in 1 2 3 4; do
           if sudo apt-get update && sudo apt-get install -y cmake ninja-build flex bison ccache wget xz-utils tar python3-mako python3-yaml python3-packaging glslang-tools msitools; then
