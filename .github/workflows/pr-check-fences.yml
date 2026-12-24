@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {pr: fences, sha: 7ba24bf6360c3acd7c539d7d8c91693d141f309c, compiler: clang, arch: amd64, targets: dxgkrnl, tests: dxgkrnl.monitored_fence_completion}
+          - {pr: fences, sha: b77ea85ec820ac4e79e346b3928cd84cfc27306a, compiler: clang, arch: amd64, targets: dxgkrnl, tests: dxgkrnl.monitored_fence_completion}
     name: ${{matrix.pr}} ${{matrix.arch}} tests
     runs-on: ubuntu-24.04
     timeout-minutes: 60
