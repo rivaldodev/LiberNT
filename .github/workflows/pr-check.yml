@@ -78,7 +78,7 @@ jobs:
         GITHUB_TOKEN: ${{ github.token }}
       run: |
         . "$HOME/.local/opt/rosbe/rosbe-env.sh"
-        FLAGS="--${{matrix.compiler}} -DBOOTLOADER_DEBUG_PORT=FILE"
+        FLAGS="--${{matrix.compiler}} -DBOOTLOADER_DEBUG_PORT=FILE -DENABLE_ROSTESTS=1"
         [ -n "${{matrix.profile}}" ] && FLAGS="$FLAGS -DLNTCONFIG_PROFILE=${{matrix.profile}} -DPREINSTALL_IMAGE_SIZE_MB=4096"
         ./configure.sh $FLAGS -a ${{matrix.arch}} -DREACTOS_TARGET_NT=0xA00
         ENV_NAME=$([ "${{matrix.compiler}}" = "clang" ] && echo Clang || echo GCC)
