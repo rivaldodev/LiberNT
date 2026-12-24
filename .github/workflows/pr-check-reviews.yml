@@ -105,20 +105,26 @@ jobs:
         . "$HOME/.local/opt/rosbe/rosbe-env.sh"
         ninja -C "$OUT" psdk xdk
         ninja -C "$OUT" host_tests_build > host-tests.log 2>&1 || { echo "::notice::not every host test of the tree built"; grep -E 'error:|FAILED' host-tests.log | cut -c1-300 | head -20; }
+        SUM="$(gcc --version | head -1)%0Athis head $(git rev-parse HEAD)"
         run() {
           R=0
           for t in $1; do
             cmake --build "$OUT/host-tests" --target "$(echo "$t" | tr . _)" || R=1
-            ctest --test-dir "$OUT/host-tests" -R "^$t\$" --no-tests=error -V || R=1
+            ctest --test-dir "$OUT/host-tests" -R "^$t\$" --no-tests=error -V > one.log 2>&1 || R=1
+            cat one.log
+            SUM="$SUM%0A$t: $(grep -oE '[0-9]+ checks, [0-9]+ failures' one.log | tail -1)"
           done
           return $R
         }
         echo "== this head $(git rev-parse HEAD)"
         run "${{matrix.tests}}" && FAILED=0 || FAILED=1
+        SUM="$SUM%0Aneighbours"
         echo "== neighbours"
         run "${{matrix.near}}" || FAILED=1
+        SUM="$SUM%0Aold code"
         echo "== old code, expected to fail"
         git checkout HEAD~2 -- ${{matrix.old}}
         run "${{matrix.tests}}" && echo "::warning::the old code passed" || true
+        echo "::notice title=Totals::$SUM"
         exit $FAILED
 
