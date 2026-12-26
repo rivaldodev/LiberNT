@@ -240,7 +240,9 @@ ResolveCaptionTextColor(const DWM_WIN *Window)
         return GetSysColor(Active ? COLOR_CAPTIONTEXT : COLOR_INACTIVECAPTIONTEXT);
     if (Window->TextColor != DWM_COLOR_DEFAULT)
         return (COLORREF)Window->TextColor;
-    if (!Dark && Window->BackdropColor != 0)
+    /* Black is a colour of its own when the material covers the window: a console paints its frame in it */
+    if (!Dark && (Window->BackdropColor != 0 || (Window->BackdropRegion == DWM_BACKDROP_REGION_WINDOW &&
+                                                 Window->BackdropColorization == 0)))
     {
         COLORREF Bg = (COLORREF)Window->BackdropColor;
         ULONG Luma = (77u * GetRValue(Bg) + 151u * GetGValue(Bg) + 28u * GetBValue(Bg)) >> 8;
