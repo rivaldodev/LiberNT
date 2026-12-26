@@ -736,6 +736,9 @@ BEGIN
     IDS_COMPUTER_SYSTEM_LOCATIONS "Locais do sistema"
     IDS_COMPUTER_FREE_SPACE "%s livres de %s"
     IDS_COMPUTER_FOLDERS "Pastas"
+    IDS_COMPUTER_HARD_DISKS "Unidades de Disco Rígido (%u)"
+    IDS_COMPUTER_REMOVABLE "Dispositivos com Armazenamento Removível (%u)"
+    IDS_COMPUTER_OTHER "Outros (%u)"
 
     /* special folders */
     IDS_DESKTOP "Área de Trabalho"
@@ -770,6 +773,12 @@ BEGIN
     IDS_RENAME "Renomear"
     IDS_PASTE "Inserir"
     IDS_EJECT "Eject"
+    IDS_DISCIMAGEFILE "Arquivo de Imagem de Disco"
+    IDS_MOUNT_VERB "Montar"
+    IDS_MOUNT_ERROR_TITLE "Não Foi Possível Montar o Arquivo"
+    IDS_MOUNT_ERROR_TEXT "Ocorreu um problema ao montar o arquivo."
+    IDS_VHDFILE "Arquivo de Imagem de Disco Rígido"
+    IDS_MOUNT_NO_VOLUME_TEXT "A imagem de disco foi montada, mas não tem nenhum volume com letra de unidade. Use o Gerenciamento de Disco para inicializar o disco ou atribuir uma letra de unidade aos volumes."
     IDS_DISCONNECT "Disconnect"
     IDS_OPENFILELOCATION "Open f&ile location"
     IDS_SENDTO_MENU "Se&nd To"
