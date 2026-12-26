@@ -609,10 +609,12 @@ protected:
             return;
         if (IntersectRect(&part, &glass, &paint))
             canvas.Fill(part, GlassBackground());
+        if (BareCaption() && IntersectRect(&part, &caption, &paint))
+            canvas.Fill(part, SHELLFRAME_TRANSPARENT);
         if (m_Theme.CaptionGlass() && IntersectRect(&part, &band, &paint))
             canvas.Fill(part, GetPropW(m_hwnd, DWM_PROP_FRAME_ALPHA) ? SHELLFRAME_TRANSPARENT : Glass(GlassTone::Clear));
         PaintPanel(canvas, client, paint);
-        if (IntersectRect(&part, &caption, &paint))
+        if (!BareCaption() && IntersectRect(&part, &caption, &paint))
             PaintCaption(canvas);
         if (IntersectRect(&part, &account, &paint))
             PaintAccount(canvas);
@@ -4506,6 +4508,12 @@ private:
     bool ClearGlass() const
     {
         return ((ULONG_PTR)GetPropW(m_hwnd, DWM_PROP_BACKDROP_GLASS) & DWM_BACKDROP_GLASS_GLOW) != 0;
+    }
+
+    /* No text stays readable on that blend, so the caption shows the glass alone, as wide as the window */
+    bool BareCaption() const
+    {
+        return ClearGlass() && m_Theme.CaptionGlass() && GetPropW(m_hwnd, DWM_PROP_FRAME_ALPHA);
     }
 
     COLORREF Glass(GlassTone tone) const
