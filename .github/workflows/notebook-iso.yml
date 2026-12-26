@@ -1,7 +1,7 @@
 name: Notebook ISO
 on:
   push:
-    branches: [notebook-fixes, admin-password]
+    branches: [notebook-fixes, admin-password, aero-notebook]
   workflow_dispatch:
 
 concurrency:
