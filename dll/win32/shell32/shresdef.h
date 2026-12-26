@@ -439,9 +439,9 @@
 #define IDD_ELEVATE                   1008
 #define IDC_ELEVATE_COMMAND           100
 #define IDC_ELEVATE_PWD               101
-#define IDS_ELEVATE_WRONG_PASSWORD    60064
-#define IDS_ELEVATE_NO_PASSWORD       60065
-#define IDS_ELEVATE_NOT_ADMIN         60066
+#define IDS_ELEVATE_WRONG_PASSWORD    60080
+#define IDS_ELEVATE_NO_PASSWORD       60081
+#define IDS_ELEVATE_NOT_ADMIN         60082
 
 /* ShellAbout dialog */
 #define IDD_ABOUT                     2
