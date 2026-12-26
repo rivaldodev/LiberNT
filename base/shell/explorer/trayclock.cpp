@@ -597,6 +597,7 @@ VOID CTrayClockWnd::UpdateTooltip()
 VOID CTrayClockWnd::Update()
 {
     GetLocalTime(&LocalTime);
+    PlasmaClock_UpdateDate(LocalTime);
     UpdateWnd();
 }
 

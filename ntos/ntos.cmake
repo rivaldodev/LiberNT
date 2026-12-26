@@ -212,6 +212,7 @@ list(APPEND SOURCE
     ${REACTOS_SOURCE_DIR}/ntos/io/iomgr/ioadapter.c
     ${REACTOS_SOURCE_DIR}/ntos/io/iomgr/ioarcname.c
     ${REACTOS_SOURCE_DIR}/ntos/io/iomgr/iobootlog.c
+    ${REACTOS_SOURCE_DIR}/ntos/io/iomgr/iobootpath.c
     ${REACTOS_SOURCE_DIR}/ntos/io/iomgr/iobuild.c
     ${REACTOS_SOURCE_DIR}/ntos/io/iomgr/iocall.c
     ${REACTOS_SOURCE_DIR}/ntos/io/iomgr/iocancel.c
@@ -409,6 +410,7 @@ list(APPEND SOURCE
     ${REACTOS_SOURCE_DIR}/ntos/se/seqos.c
     ${REACTOS_SOURCE_DIR}/ntos/se/sesrm.c
     ${REACTOS_SOURCE_DIR}/ntos/se/sesubject.c
+    ${REACTOS_SOURCE_DIR}/ntos/se/seelevate.c
     ${REACTOS_SOURCE_DIR}/ntos/se/setoken.c
     ${REACTOS_SOURCE_DIR}/ntos/se/setokenadj.c
     ${REACTOS_SOURCE_DIR}/ntos/se/setokenquery.c

@@ -275,6 +275,7 @@ SepNoteTokenGroupFlags(
             Token->IntegrityLevelIndex = i;
             continue;
         }
+        if (Token->UserAndGroups[i].Attributes & SE_GROUP_USE_FOR_DENY_ONLY) Token->TokenFlags |= TOKEN_IS_FILTERED;
     }
 
     if (Token->RestrictedSidCount != 0) Token->TokenFlags |= TOKEN_IS_RESTRICTED;
@@ -1189,6 +1190,7 @@ SeFilterToken(
     ULONG RestrictedCount = 0;
     ULONG PrivilegeCount = 0;
     ULONG Added;
+    BOOLEAN LostGroup = FALSE;
     NTSTATUS Status;
     ULONG i;
 
@@ -1264,6 +1266,8 @@ SeFilterToken(
         GroupCount++;
     }
 
+    if (Flags & LUA_TOKEN) LostGroup = SepLimitGroups(Groups, GroupCount) != 0;
+
     ASSERT(Contents.DefaultOwnerIndex < GroupCount);
     if (Contents.DefaultOwnerIndex != 0 &&
         (Groups[Contents.DefaultOwnerIndex].Attributes & SE_GROUP_USE_FOR_DENY_ONLY))
@@ -1284,8 +1288,12 @@ SeFilterToken(
             continue;
         }
 
+        if ((Flags & LUA_TOKEN) && !SepLimitedTokenKeeps(&Token->Privileges[i].Luid, LostGroup))
+            continue;
+
         Privileges[PrivilegeCount++] = Token->Privileges[i];
     }
+    ASSERT(PrivilegeCount <= Token->PrivilegeCount);
 
     if (Token->RestrictedSidCount != 0)
     {
@@ -1337,7 +1345,9 @@ SeFilterToken(
     Contents.Level = Token->ImpersonationLevel;
     Contents.SessionId = Token->SessionId;
     Contents.MandatoryPolicy = Token->MandatoryPolicy;
-    Contents.Flags = Token->TokenFlags | TOKEN_IS_FILTERED;
+    Contents.Flags = Token->TokenFlags;
+    if (PrivilegeCount != Token->PrivilegeCount || RestrictedCount != Token->RestrictedSidCount)
+        Contents.Flags |= TOKEN_IS_FILTERED;
 
     if (Flags & SANDBOX_INERT) Contents.Flags |= TOKEN_SANDBOX_INERT;
     if (Flags & WRITE_RESTRICTED) Contents.Flags |= TOKEN_WRITE_RESTRICTED;

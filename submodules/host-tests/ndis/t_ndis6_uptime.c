@@ -1,6 +1,6 @@
 /*
  * PROJECT:     LiberNT host-native tests
- * LICENSE:     GPL-3.0-or-later (https://spdx.org/licenses/GPL-3.0-or-later)
+ * LICENSE:     GPL-2.0-or-later (https://spdx.org/licenses/GPL-2.0-or-later)
  * PURPOSE:     NdisGetSystemUpTimeEx returns milliseconds
  * COPYRIGHT:   Copyright 2026 Rivaldo Freitas de Carvalho
  *
@@ -25,7 +25,7 @@ static int Checks;
 
 #include "ndis_uptime_code.h"
 
-static VOID Check(long long TickCount, ULONG TimeIncrement, long long Milliseconds)
+static VOID Check(const char *Name, long long TickCount, ULONG TimeIncrement, long long Milliseconds)
 {
     LARGE_INTEGER UpTime = {-1};
 
@@ -34,21 +34,19 @@ static VOID Check(long long TickCount, ULONG TimeIncrement, long long Millisecon
     NdisGetSystemUpTimeEx(&UpTime);
     Checks++;
     if (UpTime.QuadPart != Milliseconds)
-    {
         Failures++;
-        printf("FAIL %lld ticks of %u: %lld ms, not %lld\n", TickCount, TimeIncrement, UpTime.QuadPart, Milliseconds);
-    }
+    printf("%s %s: %lld ms, expected %lld\n", UpTime.QuadPart == Milliseconds ? "ok  " : "FAIL", Name, UpTime.QuadPart, Milliseconds);
 }
 
 int main(void)
 {
     NdisGetSystemUpTimeEx(NULL);
-    Check(0, 156250, 0);
-    Check(1, 156250, 15);
-    Check(64, 156250, 1000);
-    Check(100, 100000, 1000);
-    /* 100 days: more milliseconds than 32 bits hold */
-    Check(552960000LL, 156250, 8640000000LL);
+    Check("zero_ticks", 0, 156250, 0);
+    Check("one_tick_rounds_down", 1, 156250, 15);
+    Check("one_second_at_64_hz", 64, 156250, 1000);
+    Check("one_second_at_100_hz", 100, 100000, 1000);
+    Check("result_above_32_bits", 552960000LL, 156250, 8640000000LL);
+    Check("tick_count_above_32_bits", 0x100000001LL, 156250, 67108864015LL);
     printf("ndis uptime: %d checks, %d failures\n", Checks, Failures);
     return Failures != 0;
 }
