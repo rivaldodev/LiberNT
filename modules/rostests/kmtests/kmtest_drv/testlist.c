@@ -447,6 +447,7 @@ KMT_TESTFUNC Test_KdBootDebugger;
 KMT_TESTFUNC Test_KdComPortInUse;
 KMT_TESTFUNC Test_KdbSystemBreak;
 KMT_TESTFUNC Test_KdShutdownCrash;
+KMT_TESTFUNC Test_KdDebuggerDataBlock;
 KMT_TESTFUNC Test_KdDebuggerPresent;
 KMT_TESTFUNC Test_KdPrintComponent;
 KMT_TESTFUNC Test_KdPrintStatus;
@@ -454,6 +455,7 @@ KMT_TESTFUNC Test_KdSystemDebugControl;
 KMT_TESTFUNC Test_KdUsbNetRules;
 KMT_TESTFUNC Test_KsecBcrypt;
 KMT_TESTFUNC Test_KsecBcryptKeyPair;
+KMT_TESTFUNC Test_KsecBcryptSign;
 KMT_TESTFUNC Test_KeWddmExports;
 KMT_TESTFUNC Test_KeApc;
 KMT_TESTFUNC Test_KeApcInject;
@@ -473,6 +475,7 @@ KMT_TESTFUNC Test_KeDeferredReady;
 KMT_TESTFUNC Test_KeIdleSteal;
 KMT_TESTFUNC Test_KeCacheInvalidation;
 KMT_TESTFUNC Test_KeCrashDumpHeader;
+KMT_TESTFUNC Test_KePersistentThreadState;
 KMT_TESTFUNC Test_KeClockHeldOff;
 KMT_TESTFUNC Test_KeClockKeepAlive;
 KMT_TESTFUNC Test_KeClockWatchdog;
@@ -578,6 +581,7 @@ KMT_TESTFUNC Test_MmSection;
 KMT_TESTFUNC Test_MmSectionPartition;
 KMT_TESTFUNC Test_MmSystemViewCache;
 KMT_TESTFUNC Test_MmSystemViewSpace;
+KMT_TESTFUNC Test_MmUnloadedDrivers;
 KMT_TESTFUNC Test_MmWddmRanges;
 KMT_TESTFUNC Test_MmPhysicalAddressRace;
 KMT_TESTFUNC Test_MmWddmRotate;
@@ -708,6 +712,11 @@ KMT_TESTFUNC Test_RtlGenericTableKM;
 KMT_TESTFUNC Test_RtlTableElementKM;
 KMT_TESTFUNC Test_RtlMemory;
 KMT_TESTFUNC Test_RtlRangeList;
+KMT_TESTFUNC Test_RtlTokenMembership;
+KMT_TESTFUNC Test_RtlTokenMembershipLevel;
+KMT_TESTFUNC Test_RtlTokenMembershipLpac;
+KMT_TESTFUNC Test_RtlTokenMembershipDenied;
+KMT_TESTFUNC Test_RtlTokenMembershipRestricted;
 KMT_TESTFUNC Test_RtlCmResource;
 KMT_TESTFUNC Test_RtlCompareAltitudesKM;
 KMT_TESTFUNC Test_RtlDirectoryEnumKM;
@@ -1127,6 +1136,7 @@ const KMT_TEST TestList[] =
     { "KdChangeOption",                     Test_KdChangeOption },
     { "KdBootDebugger",                     Test_KdBootDebugger },
     { "KdComPortInUse",                     Test_KdComPortInUse },
+    { "KdDebuggerDataBlock",                Test_KdDebuggerDataBlock },
     { "KdDebuggerPresent",                  Test_KdDebuggerPresent },
     { "KdPrintComponent",                   Test_KdPrintComponent },
     { "KdPrintStatus",                      Test_KdPrintStatus },
@@ -1134,6 +1144,7 @@ const KMT_TEST TestList[] =
     { "KdUsbNetRules",                      Test_KdUsbNetRules },
     { "KsecBcrypt",                         Test_KsecBcrypt },
     { "KsecBcryptKeyPair",                  Test_KsecBcryptKeyPair },
+    { "KsecBcryptSign",                     Test_KsecBcryptSign },
     { "KeWddmExports",                      Test_KeWddmExports },
     { "KeApc",                              Test_KeApc },
     { "KeApcInject",                        Test_KeApcInject },
@@ -1153,6 +1164,7 @@ const KMT_TEST TestList[] =
     { "KeIdleSteal",                        Test_KeIdleSteal },
     { "KeCacheInvalidation",                Test_KeCacheInvalidation },
     { "KeCrashDumpHeader",                  Test_KeCrashDumpHeader },
+    { "KePersistentThreadState",            Test_KePersistentThreadState },
     { "KeClockHeldOff",                     Test_KeClockHeldOff },
     { "KeClockKeepAlive",                   Test_KeClockKeepAlive },
     { "KeCycleTime",                        Test_KeCycleTime },
@@ -1240,6 +1252,7 @@ const KMT_TEST TestList[] =
     { "MmSectionPartition",                 Test_MmSectionPartition },
     { "MmSystemViewCache",                  Test_MmSystemViewCache },
     { "MmSystemViewSpace",                  Test_MmSystemViewSpace },
+    { "MmUnloadedDrivers",                  Test_MmUnloadedDrivers },
     { "MmWddmRanges",                       Test_MmWddmRanges },
     { "MmPhysicalAddressRace",              Test_MmPhysicalAddressRace },
     { "MmWddmRotate",                       Test_MmWddmRotate },
@@ -1394,6 +1407,11 @@ const KMT_TEST TestList[] =
     { "RtlHashTableKM",                     Test_RtlHashTableKM },
     { "RtlMemoryKM",                        Test_RtlMemory },
     { "RtlRangeList",                       Test_RtlRangeList },
+    { "RtlTokenMembership",                 Test_RtlTokenMembership },
+    { "-RtlTokenMembershipLevel",           Test_RtlTokenMembershipLevel },
+    { "-RtlTokenMembershipLpac",            Test_RtlTokenMembershipLpac },
+    { "-RtlTokenMembershipDenied",          Test_RtlTokenMembershipDenied },
+    { "-RtlTokenMembershipRestricted",      Test_RtlTokenMembershipRestricted },
     { "RtlCmResource",                      Test_RtlCmResource },
     { "RtlCompareAltitudesKM",              Test_RtlCompareAltitudesKM },
     { "RtlDirectoryEnumKM",                 Test_RtlDirectoryEnumKM },

@@ -356,6 +356,7 @@ list(APPEND KMTEST_DRV_SOURCE
     ntos_kd/KdChangeOption.c
     ntos_kd/KdBootDebugger.c
     ntos_kd/KdComPortInUse.c
+    ntos_kd/KdDebuggerDataBlock.c
     ntos_kd/KdDebuggerPresent.c
     ntos_kd/KdPrintComponent.c
     ntos_kd/KdPrintStatus.c
@@ -363,6 +364,7 @@ list(APPEND KMTEST_DRV_SOURCE
     ntos_kd/KdUsbNetRules.c
     ksecdd/KsecBcrypt.c
     ksecdd/KsecBcryptKeyPair.c
+    ksecdd/KsecBcryptSign.c
     ntos_ke/KeDpcWatchdog.c
     ntos_ke/KeRcu.c
     ntos_ke/KeWddmExports.c
@@ -382,6 +384,7 @@ list(APPEND KMTEST_DRV_SOURCE
     ntos_ke/KeDevQueue.c
     ntos_ke/KeCriticalRegionKM.c
     ntos_ke/KeCrashDumpHeader.c
+    ntos_ke/KePersistentThreadState.c
     ntos_ke/KeDpc.c
     ntos_ke/KeDpcFlush.c
     ntos_ke/KeDpcInsertRace.c
@@ -442,6 +445,7 @@ list(APPEND KMTEST_DRV_SOURCE
     ntos_mm/MmSection.c
     ntos_mm/MmSystemViewCache.c
     ntos_mm/MmSystemViewSpace.c
+    ntos_mm/MmUnloadedDrivers.c
     ntos_mm/MmWddm.c
     ntos_mm/MmPhysicalAddressRace.c
     ntos_mm/ZwAllocateVirtualMemory.c
@@ -552,6 +556,7 @@ list(APPEND KMTEST_DRV_SOURCE
     rtl/RtlTimeKM.c
     rtl/RtlIsValidOemCharacter.c
     rtl/RtlModern.c
+    rtl/RtlTokenMembership.c
     rtl/RtlRandomKM.c
     rtl/RtlRangeList.c
     rtl/RtlCmResource.c
@@ -814,6 +819,7 @@ list(APPEND KMTEST_SOURCE
     kernel32/SecureMemoryCache_user.c
     ntos_se/NtFilterToken.c
     ntos_se/SeLowBoxToken.c
+    rtl/RtlTokenMembership_user.c
     ntos_se/SeAuditAlarm.c
     ntos_se/SeSecurityDirectory.c
     ntos_se/SeSaclParts.c
@@ -985,6 +991,7 @@ add_dependencies(kmtest_drivers
     ioswdeviceinuse_drv
     kernel32_drv
     mmmaplockedpagesspecifycache_drv
+    mmunload_drv
     ntcreatesection_drv
     batteryclassnotify_drv
     kspin_drv

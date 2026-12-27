@@ -97,6 +97,7 @@ extern void func_ServiceProcessIsolation(void);
 extern void func_ServiceControlPipe(void);
 extern void func_ServiceCrash(void);
 extern void func_ServiceDependents(void);
+extern void func_ServiceDriverStatus(void);
 extern void func_ServiceInitialStatus(void);
 extern void func_ServiceDelayedStart(void);
 extern void func_ServiceDisplay(void);
@@ -113,6 +114,7 @@ extern void func_ServiceRemovalNotify(void);
 extern void func_TriggerInfo(void);
 extern void func_WaitChain(void);
 extern void func_ServiceNetwork(void);
+extern void func_ServiceObjectSecurity(void);
 extern void func_ServicePowerSetting(void);
 extern void func_ServiceStartTogether(void);
 extern void func_StartServiceCtrlDispatcher(void);
@@ -231,6 +233,7 @@ const struct test winetest_testlist[] =
     { "ServiceControlPipe", func_ServiceControlPipe },
     { "ServiceCrash", func_ServiceCrash },
     { "ServiceDependents", func_ServiceDependents },
+    { "ServiceDriverStatus", func_ServiceDriverStatus },
     { "ServiceInitialStatus", func_ServiceInitialStatus },
     { "ServiceDelayedStart", func_ServiceDelayedStart },
     { "ServiceDisplay", func_ServiceDisplay },
@@ -247,6 +250,7 @@ const struct test winetest_testlist[] =
     { "TriggerInfo", func_TriggerInfo },
     { "WaitChain", func_WaitChain },
     { "ServiceNetwork", func_ServiceNetwork },
+    { "ServiceObjectSecurity", func_ServiceObjectSecurity },
     { "ServicePowerSetting", func_ServicePowerSetting },
     { "ServiceStartTogether", func_ServiceStartTogether },
     { "StartServiceCtrlDispatcher", func_StartServiceCtrlDispatcher },
