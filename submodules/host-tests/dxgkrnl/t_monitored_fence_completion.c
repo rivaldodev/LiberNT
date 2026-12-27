@@ -8,6 +8,7 @@
 #include "drivers/directx/dxgkrnl/sync_wait_core.c"
 #include "drivers/directx/dxgkrnl/fence_core.c"
 #include "drivers/directx/dxgkrnl/sync.c"
+#include "drivers/directx/dxgkrnl/context.c"
 #include "drivers/directx/dxgkrnl/adapter.c"
 #include <hostrt.h>
 
