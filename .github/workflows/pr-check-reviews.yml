@@ -20,10 +20,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {pr: oid, sha: f540bc25390f0bffe718c94db9e0c660ac9ee8fe, compiler: clang, arch: amd64, targets: ndis, old: drivers/network/ndis, bases: a124aa99cfec7e0e5a0000d9bce65a6d85cd9ea8 93a4062b5d417b3b82887d96eb5aab3ebeab720b, tests: ndis.ndis6_oid_queue, near: ndis.ndis6_shutdown ndis.ndis6_queued_start ndis.ndis6_restart_in_place ndis.wdi_connection_settings}
-          - {pr: oid, sha: f540bc25390f0bffe718c94db9e0c660ac9ee8fe, compiler: gcc, arch: i386, targets: ndis}
-          - {pr: oid, sha: f540bc25390f0bffe718c94db9e0c660ac9ee8fe, compiler: clang, arch: arm64, profile: profile_raspberry, targets: ndis}
-          - {pr: wifi, sha: 221b6e545a9d326cd34d4347a4efd9cdcf84efc4, compiler: clang, arch: amd64, targets: ndis nwifi, old: drivers/network/ndis drivers/network/nwifi, bases: 4d742b475c80121216dfcffb2aac0f4b2bcf34a0, tests: ndis.ndis6_sg_offset nwifi.tx_headroom nwifi.tx_retreat, near: ndis.ndis6_shutdown ndis.ndis6_queued_start}
+          - {pr: oid, sha: c88fbdb152b30090f249e64ecd32bc42064a85ad, compiler: clang, arch: amd64, targets: ndis, old: drivers/network/ndis, bases: ca792374bdef1f78e91c9f7171cfca082b34e0c9, tests: ndis.ndis6_oid_queue, near: ndis.ndis6_miniport_hold ndis.ndis6_sleep ndis.ndis6_wake ndis.ndis6_wake_orders ndis.ndis6_send_close ndis.ndis6_power_switches ndis.ndis6_shutdown ndis.ndis6_queued_start ndis.ndis6_restart_in_place ndis.wdi_connection_settings}
+          - {pr: oid, sha: c88fbdb152b30090f249e64ecd32bc42064a85ad, compiler: gcc, arch: i386, targets: ndis}
+          - {pr: oid, sha: c88fbdb152b30090f249e64ecd32bc42064a85ad, compiler: clang, arch: arm64, profile: profile_raspberry, targets: ndis}
+          - {pr: fences, sha: 2781778020569cce3e23922d12f6f1f8c8c254cf, compiler: clang, arch: amd64, targets: dxgkrnl, old: drivers/directx/dxgkrnl, bases: ca792374bdef1f78e91c9f7171cfca082b34e0c9, tests: dxgkrnl.monitored_fence_completion, near: dxgkrnl.periodic_fence_level dxgkrnl.hung_device_fences dxgkrnl.failed_device_fences}
+          - {pr: wifi, sha: 2a98be3001d4a54ac547c4306ac1f0ced5851dc1, compiler: clang, arch: amd64, targets: ndis nwifi, old: drivers/network/ndis drivers/network/nwifi, bases: ca792374bdef1f78e91c9f7171cfca082b34e0c9, tests: ndis.ndis6_sg_offset nwifi.tx_headroom nwifi.tx_retreat, near: ndis.ndis6_shutdown ndis.ndis6_queued_start}
+          - {pr: monitor, sha: ddb7277a530ef65c454a86c7e39b42f61e843bd7, compiler: clang, arch: amd64, targets: monitor, old: drivers/base/monitor, bases: ca792374bdef1f78e91c9f7171cfca082b34e0c9, tests: monitor.brightness_levels, near: beep.startio}
+          - {pr: monitor, sha: ddb7277a530ef65c454a86c7e39b42f61e843bd7, compiler: gcc, arch: i386, targets: monitor}
+          - {pr: monitor, sha: ddb7277a530ef65c454a86c7e39b42f61e843bd7, compiler: clang, arch: arm64, profile: profile_raspberry, targets: monitor}
     name: ${{matrix.pr}} ${{matrix.arch}} tests
     runs-on: ubuntu-24.04
     timeout-minutes: 60
