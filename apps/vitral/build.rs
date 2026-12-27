@@ -16,12 +16,12 @@ fn find_rc() -> Option<PathBuf> {
 
 fn main() {
     println!("cargo:rerun-if-changed=vitral.rc");
-    println!("cargo:rerun-if-changed=../../packaging/icone/vitral.ico");
+    println!("cargo:rerun-if-changed=../../packaging/icone/vitralnt.ico");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }
     let Some(rc) = find_rc() else {
-        println!("cargo:warning=rc.exe não encontrado: o vitral.exe vai sair sem ícone");
+        println!("cargo:warning=rc.exe não encontrado: o vitralnt.exe vai sair sem ícone");
         return;
     };
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("vitral.res");
@@ -36,6 +36,6 @@ fn main() {
         .status();
     match status {
         Ok(s) if s.success() => println!("cargo:rustc-link-arg-bins={}", out.display()),
-        _ => println!("cargo:warning=rc.exe falhou: o vitral.exe vai sair sem ícone"),
+        _ => println!("cargo:warning=rc.exe falhou: o vitralnt.exe vai sair sem ícone"),
     }
 }

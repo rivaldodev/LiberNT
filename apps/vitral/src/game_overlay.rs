@@ -16,7 +16,7 @@ use windows::Win32::UI::HiDpi::GetDpiForWindow;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows_core::{HSTRING, PCWSTR, w};
 
-pub const CLASS_NAME: PCWSTR = w!("VitralFaixaJogos");
+pub const CLASS_NAME: PCWSTR = w!("VitralNTFaixaJogos");
 
 #[derive(Clone, Copy, PartialEq)]
 enum Fps {

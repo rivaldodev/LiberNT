@@ -13,7 +13,7 @@ use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{PCWSTR, w};
 
-const CLASS: PCWSTR = w!("VitralGrupo");
+const CLASS: PCWSTR = w!("VitralNTGrupo");
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Group {

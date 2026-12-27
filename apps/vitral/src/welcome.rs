@@ -215,8 +215,8 @@ impl Welcome {
             }
             let dx = (1.0 - slide) * 24.0 * s;
             let (title, sub) = match step {
-                0 => ("Bem-vindo ao Vitral", "Escolha o visual do vidro. Dá para mudar quando quiser."),
-                1 => ("Idioma", "Em que idioma o Vitral fala com você?"),
+                0 => ("Bem-vindo ao VitralNT", "Escolha o visual do vidro. Dá para mudar quando quiser."),
+                1 => ("Idioma", "Em que idioma o VitralNT fala com você?"),
                 _ => ("Onde fica o dock?", "O dock guarda seus apps. Ele some quando você não precisa."),
             };
             // Os três pontinhos dos passos.

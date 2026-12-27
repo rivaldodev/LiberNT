@@ -136,7 +136,7 @@ impl Settings {
     }
 
     fn text(&self) -> String {
-        let mut text = String::from("# Configurações do Vitral. Pode editar com o Bloco de Notas.\n");
+        let mut text = String::from("# Configurações do VitralNT. Pode editar com o Bloco de Notas.\n");
         for (k, v) in &self.map {
             text.push_str(&format!("{k} = {v}\n"));
         }

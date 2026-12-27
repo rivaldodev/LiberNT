@@ -6,7 +6,7 @@
 use windows::Win32::System::Registry::{HKEY, HKEY_CURRENT_USER, KEY_WRITE, REG_OPTION_NON_VOLATILE, REG_SZ, RegCloseKey, RegCreateKeyExW, RegDeleteTreeW, RegSetValueExW};
 use windows_core::{HSTRING, PCWSTR};
 
-const KEYS: [&str; 2] = ["Software\\Classes\\*\\shell\\VitralConverter", "Software\\Classes\\Directory\\shell\\VitralConverter"];
+const KEYS: [&str; 2] = ["Software\\Classes\\*\\shell\\VitralNTConverter", "Software\\Classes\\Directory\\shell\\VitralNTConverter"];
 
 fn set(key: HKEY, name: Option<&str>, value: &str) -> bool {
     let wide: Vec<u16> = value.encode_utf16().chain(Some(0)).collect();
@@ -26,7 +26,7 @@ fn create(path: &str) -> Option<HKEY> {
 pub fn install() {
     let Ok(exe) = std::env::current_exe() else { return };
     let exe = exe.display().to_string();
-    let label = vitral_core::i18n::tr("Converter com o Vitral").into_owned();
+    let label = vitral_core::i18n::tr("Converter com o VitralNT").into_owned();
     let mut ok = true;
     for path in KEYS {
         let Some(k) = create(path) else {
@@ -64,7 +64,7 @@ pub fn remove() {
 /// Item "Vitral" no botão direito de programas e atalhos, com duas opções: pôr nos apps do
 /// Vitral (a grade de todos os apps) e fixar no dock. Serve para programas portáteis, que o
 /// Windows não lista sozinho.
-const APP_KEYS: [&str; 2] = ["Software\\Classes\\exefile\\shell\\VitralApps", "Software\\Classes\\lnkfile\\shell\\VitralApps"];
+const APP_KEYS: [&str; 2] = ["Software\\Classes\\exefile\\shell\\VitralNTApps", "Software\\Classes\\lnkfile\\shell\\VitralNTApps"];
 
 pub fn install_apps() {
     let Ok(exe) = std::env::current_exe() else { return };
@@ -76,7 +76,7 @@ pub fn install_apps() {
             ok = false;
             continue;
         };
-        ok &= set(k, Some("MUIVerb"), "Vitral");
+        ok &= set(k, Some("MUIVerb"), "VitralNT");
         ok &= set(k, Some("Icon"), &format!("\"{exe}\",0"));
         // Submenu com as opções abaixo (chaves "shell\\…" dentro desta).
         ok &= set(k, Some("SubCommands"), "");
@@ -84,8 +84,8 @@ pub fn install_apps() {
             let _ = RegCloseKey(k);
         }
         for (sub, label, icon, arg) in [
-            ("1apps", tr("Adicionar aos apps do Vitral"), "imageres.dll,-1023", "--adicionar-app"),
-            ("2dock", tr("Fixar no dock do Vitral"), "imageres.dll,-5100", "--fixar-dock"),
+            ("1apps", tr("Adicionar aos apps do VitralNT"), "imageres.dll,-1023", "--adicionar-app"),
+            ("2dock", tr("Fixar no dock do VitralNT"), "imageres.dll,-5100", "--fixar-dock"),
         ] {
             let Some(s) = create(&format!("{path}\\shell\\{sub}")) else {
                 ok = false;

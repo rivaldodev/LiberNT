@@ -145,7 +145,7 @@ pub fn choose_settings_file(owner: HWND, save: bool) -> Option<String> {
             CoCreateInstance::<_, IFileOpenDialog>(&FileOpenDialog, None, CLSCTX_INPROC_SERVER).ok()?.cast().ok()?
         };
         // `.ini`: cópias antigas, só com as configurações.
-        let filters = [if save { COMDLG_FILTERSPEC { pszName: w!("Vitral (*.vitral)"), pszSpec: w!("*.vitral") } } else { COMDLG_FILTERSPEC { pszName: w!("Vitral (*.vitral, *.ini)"), pszSpec: w!("*.vitral;*.ini") } }];
+        let filters = [if save { COMDLG_FILTERSPEC { pszName: w!("VitralNT (*.vitral)"), pszSpec: w!("*.vitral") } } else { COMDLG_FILTERSPEC { pszName: w!("VitralNT (*.vitral, *.ini)"), pszSpec: w!("*.vitral;*.ini") } }];
         d.SetFileTypes(&filters).ok()?;
         let _ = d.SetDefaultExtension(w!("vitral"));
         if save {

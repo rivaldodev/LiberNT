@@ -21,7 +21,7 @@ pub use lrc::{Line, Lyrics};
 pub const WM_APP_LYRICS: u32 = WM_APP + 6;
 
 const HOST: &str = "lrclib.net";
-const USER_AGENT: &str = concat!("Vitral/", env!("CARGO_PKG_VERSION"), " (letras na ilha)");
+const USER_AGENT: &str = concat!("VitralNT/", env!("CARGO_PKG_VERSION"), " (letras na ilha)");
 const NOT_FOUND: &str = "# sem letra sincronizada\n";
 
 #[derive(Clone, Debug)]

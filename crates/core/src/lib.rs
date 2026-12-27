@@ -10,4 +10,4 @@ pub mod safefile;
 pub mod settings;
 pub mod winver;
 
-pub const APP_NAME: &str = "Vitral";
+pub const APP_NAME: &str = "VitralNT";

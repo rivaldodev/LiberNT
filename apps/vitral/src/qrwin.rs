@@ -11,7 +11,7 @@ use windows::core::{PCWSTR, w};
 
 use crate::phone::qr::Qr;
 
-const CLASS: PCWSTR = w!("VitralQr");
+const CLASS: PCWSTR = w!("VitralNTQr");
 
 struct State {
     hwnd: HWND,
@@ -52,7 +52,7 @@ pub fn show(owner: HWND, text: &str) -> bool {
         let scale = crate::sys::monitor_scale(mon);
         let px = |v: f32| (v * scale).round() as i32;
         let (w, h) = (px(380.0), px(440.0));
-        let title: Vec<u16> = format!("QR Code — Vitral\0").encode_utf16().collect();
+        let title: Vec<u16> = format!("QR Code — VitralNT\0").encode_utf16().collect();
         let Ok(hwnd) = CreateWindowExW(
             WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
             CLASS,

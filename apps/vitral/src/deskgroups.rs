@@ -277,7 +277,7 @@ pub fn maybe_clean(dir: &str, days: u64) {
 
 // ---------- Editar grupos (mover e mudar o tamanho) ----------
 
-const EDIT_CLASS: PCWSTR = w!("VitralGrupoEditar");
+const EDIT_CLASS: PCWSTR = w!("VitralNTGrupoEditar");
 
 struct Edit {
     hwnd: HWND,

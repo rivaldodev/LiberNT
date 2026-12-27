@@ -90,7 +90,7 @@ fn run(text: &str, max: u32) -> Option<Vec<(PathBuf, bool)>> {
     let ev = target()?;
     unsafe {
         let inst = GetModuleHandleW(None).ok()?;
-        let class = w!("VitralEverythingReply");
+        let class = w!("VitralNTEverythingReply");
         let wc = WNDCLASSW { lpfnWndProc: Some(reply_proc), hInstance: inst.into(), lpszClassName: class, ..Default::default() };
         RegisterClassW(&wc); // a segunda vez falha e tudo bem
         let hwnd = CreateWindowExW(WINDOW_EX_STYLE(0), class, w!(""), WINDOW_STYLE(0), 0, 0, 0, 0, Some(HWND_MESSAGE), None, Some(inst.into()), None).ok()?;

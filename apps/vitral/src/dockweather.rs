@@ -326,7 +326,7 @@ fn open(gpu: &Gpu, spot: Spot, fall: Fall, prints: bool) -> windows_core::Result
     unsafe {
         let hinst: HINSTANCE = GetModuleHandleW(None)?.into();
         CLASS.call_once(|| {
-            let wc = WNDCLASSEXW { cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32, lpfnWndProc: Some(wndproc), hInstance: hinst, lpszClassName: w!("VitralNeve"), ..Default::default() };
+            let wc = WNDCLASSEXW { cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32, lpfnWndProc: Some(wndproc), hInstance: hinst, lpszClassName: w!("VitralNTNeve"), ..Default::default() };
             RegisterClassExW(&wc);
         });
         let k = spot.scale;
@@ -335,7 +335,7 @@ fn open(gpu: &Gpu, spot: Spot, fall: Fall, prints: bool) -> windows_core::Result
         let (w, h) = (rect.right - rect.left, rect.bottom - rect.top);
         let host = CreateWindowExW(
             WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP | WS_EX_LAYERED | WS_EX_TRANSPARENT,
-            w!("VitralNeve"),
+            w!("VitralNTNeve"),
             w!(""),
             WS_POPUP,
             rect.left,

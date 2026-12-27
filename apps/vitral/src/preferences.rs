@@ -258,7 +258,7 @@ struct Page {
 }
 
 const ROW_LANGUAGE: Row = Row(Action::Language, "Idioma", "Português, English, Español, Français, Italiano, Русский, 日本語 ou 简体中文.");
-const ROW_AUTOSTART: Row = Row(Action::Autostart, "Abrir com o Windows", "Inicia o Vitral ao entrar na sua conta.");
+const ROW_AUTOSTART: Row = Row(Action::Autostart, "Abrir com o Windows", "Inicia o VitralNT ao entrar na sua conta.");
 const ROW_THEME: Row = Row(Action::Theme, "Tema", "Preto, Vidro, Vidro Líquido, Acrílico ou Suave.");
 const ROW_MODE: Row = Row(Action::Mode, "Modo claro ou escuro", "Fixo, igual ao Windows ou seguindo o sol (claro de dia, escuro à noite).");
 const ROW_DOCK: Row = Row(Action::Dock, "Mostrar o dock", "Exibe seus aplicativos fixados e janelas abertas.");
@@ -273,12 +273,12 @@ const ROW_GLASS_ISLAND: Row = Row(Action::GlassIsland, "Vidro ao vivo na ilha", 
 const ROW_GLASS_PANELS: Row = Row(Action::GlassPanels, "Vidro ao vivo nos painéis e menus", "Calendário, som, rede, menus, busca e Alt+Tab.");
 const ROW_PRINT: Row = Row(Action::PrintVisible, "Aparecer nos prints", "Troca para o vidro fixo para sair em prints e gravações.");
 const ROW_SEARCH_KEY: Row = Row(Action::SearchKey, "Busca rápida", "Cada clique troca a combinação. As que outro programa já usa são puladas.");
-const ROW_ALT_TAB: Row = Row(Action::AltTab, "Alt+Tab do Vitral", "Troca de janela com miniaturas ao vivo.");
+const ROW_ALT_TAB: Row = Row(Action::AltTab, "Alt+Tab do VitralNT", "Troca de janela com miniaturas ao vivo.");
 const ROW_TILE: Row = Row(Action::Tile, "Organizar janelas", "Usa Win+Alt com as setas para posicionar janelas.");
 const ROW_GAME: Row = Row(Action::GameOverlay, "Faixa de jogos", "Ctrl+Alt+Shift+F · FPS, CPU e GPU.");
 const ROW_BROWSER: Row = Row(Action::Browser, "Navegador rápido", "Ctrl+Alt+Shift+B · abre sobre a janela atual.");
 const ROW_ASSISTANT: Row = Row(Action::Assistant, "Assistente", "Pergunte por texto ou voz: responde aqui ou abre no Google, Gemini, ChatGPT, Claude, DeepSeek, Duet, Dots ou Muse. O atalho aparece ao parar o mouse na bolinha da barra.");
-const ROW_EXPLORER: Row = Row(Action::Explorer, "Explorador de arquivos", "Ctrl+Alt+E e as pastas do dock e da busca abrem no explorador do Vitral, com abas. Desligado: no do Windows.");
+const ROW_EXPLORER: Row = Row(Action::Explorer, "Explorador de arquivos", "Ctrl+Alt+E e as pastas do dock e da busca abrem no explorador do VitralNT, com abas. Desligado: no do Windows.");
 const ROW_QUICKLOOK: Row = Row(Action::QuickLook, "Prévia rápida de arquivos", "Ctrl+Alt+P mostra a imagem, o PDF ou o vídeo selecionado no Explorer, sem abrir programa.");
 const ROW_SOUNDS: Row = Row(Action::UiSounds, "Sons do vidro", "Um toque discreto ao abrir a ilha, fixar um app e soltar um ícone arrastado.");
 const ROW_CONVERTER: Row = Row(Action::Converter, "Conversor de arquivos", "Ctrl+Alt+C, botão direito do Explorer ou soltar na ilha.");
@@ -288,7 +288,7 @@ const ROW_CLIP_IMAGES: Row = Row(Action::ClipImages, "Guardar imagens copiadas",
 const ROW_LYRICS: Row = Row(Action::Lyrics, "Letras sincronizadas", "Consulta o LRCLIB para a música atual.");
 const ROW_NOTIFICATIONS: Row = Row(Action::Notifications, "Notificações na ilha", "Mostra na ilha os avisos dos apps (o texto não sai do PC).");
 const ROW_EXPANDER: Row = Row(Action::TextExpander, "Expansor de texto", "Digite ;obg e vira \"Muito obrigado!\". Lê o teclado só enquanto ligado; nada é salvo.");
-const ROW_UPDATE: Row = Row(Action::UpdateCheck, "Avisar quando sair versão nova", "Pergunta ao GitHub uma vez por dia. Não envia nada sobre você e não instala nada. A engrenagem da barra ganha um pontinho azul.");
+const ROW_UPDATE: Row = Row(Action::UpdateCheck, "Baseado no Vitral, de Thiago Oliveira", "Abre a página do projeto original no GitHub. O VitralNT é uma adaptação dele para o LiberNT, com a mesma licença GPL 3.0.");
 const ROW_NET: Row = Row(Action::NetMonitor, "Avisar quando a internet cair", "O Windows avisa quando a conexão cai ou volta; sem gastar dados.");
 const ROW_PHONE: Row = Row(Action::Phone, "Conexão com o celular", "Desligada, a porta fica fechada e não gasta memória.");
 const ROW_DESK_MONITORS: Row = Row(Action::DeskMonitors, "Ícones no lugar ao reconectar monitores", "Guarda o arranjo de cada combinação de monitores e devolve quando ela volta.");
@@ -304,7 +304,7 @@ const ROW_BATTERY: Row = Row(Action::WallpaperBattery, "Pausar na bateria", "For
 const PAGES: [Page; 22] = [
     Page {
         name: "Visão geral",
-        sub: "O essencial e quanto o Vitral está usando agora.",
+        sub: "O essencial e quanto o VitralNT está usando agora.",
         icon: "\u{E80F}",
         section: "",
         top: Top::Overview,
@@ -347,7 +347,7 @@ const PAGES: [Page; 22] = [
             Row(Action::MusicPulse, "Pulsar com a música", "O ícone do app que está tocando pulsa de leve no ritmo da música."),
             Row(Action::MusicColors, "Cores da música", "Enquanto toca, o dock e a Central de controle ganham um tom leve da capa."),
             Row(Action::DockFall, "Neve ou chuva no dock", "Cai e se junta em cima do dock. Para em jogos e na economia de bateria."),
-            Row(Action::ExplorerApps, "Botão direito do Explorer", "Põe qualquer programa, até os portáteis, nos apps do Vitral ou no dock."),
+            Row(Action::ExplorerApps, "Botão direito do Explorer", "Põe qualquer programa, até os portáteis, nos apps do VitralNT ou no dock."),
             ROW_MINI,
             Row(Action::Taskbar, "Esconder a barra do Windows", "Ctrl+Alt+Shift+F12 devolve a barra do Windows."),
         ],
@@ -387,7 +387,7 @@ const PAGES: [Page; 22] = [
             Row(Action::BarMode, "Espaço na tela", "Reservar um espaço só dela, ficar por cima das janelas ou sumir sozinha até o mouse encostar no topo."),
             Row(Action::Tray, "Ícones do Windows", "Inclui a área de notificação do sistema na barra."),
             Row(Action::BarDesktop, "Área de trabalho", "A casinha: um clique mostra a área de trabalho."),
-            Row(Action::BarGear, "Configurações do Vitral", "A engrenagem. Escondida, use o botão direito da barra."),
+            Row(Action::BarGear, "Configurações do VitralNT", "A engrenagem. Escondida, use o botão direito da barra."),
             Row(Action::BarPanel, "Painel de Controle do Windows", "A chave inglesa à esquerda. Não é a central de controle, que fica à direita."),
             Row(Action::BarTrash, "Lixeira", "Abre a Lixeira; com um pontinho quando tem algo dentro."),
             Row(Action::BarSearch, "Busca rápida", "A lupa: apps, arquivos e contas."),
@@ -507,7 +507,7 @@ const PAGES: [Page; 22] = [
         section: "Produtividade",
         top: Top::None,
         rows: &[
-            Row(Action::Flow, "Vitral Flow", "Desligado, nenhuma automação fica esperando avisos."),
+            Row(Action::Flow, "VitralNT Flow", "Desligado, nenhuma automação fica esperando avisos."),
             Row(Action::FlowNew, "Nova automação", "Escolha o Quando, o Se e até três ações."),
             Row(Action::FlowRecipes, "Restaurar as receitas prontas", "Traz de volta os exemplos da lista, desligados."),
         ],
@@ -538,7 +538,7 @@ const PAGES: [Page; 22] = [
             ROW_ASSISTANT,
             ROW_CONVERTER,
             ROW_EXPLORER,
-            Row(Action::ExplorerOpen, "Abrir o explorador agora", "Suas pastas numa janela do Vitral (Ctrl+Alt+E)"),
+            Row(Action::ExplorerOpen, "Abrir o explorador agora", "Suas pastas numa janela do VitralNT (Ctrl+Alt+E)"),
             ROW_QUICKLOOK,
             ROW_EXPANDER,
             Row(Action::TextExpanderEdit, "Editar abreviações", "Abre a lista no Bloco de Notas. Salve e ela vale na hora."),
@@ -619,7 +619,7 @@ const PAGES: [Page; 22] = [
     },
     Page {
         name: "Diagnóstico",
-        sub: "Saúde do Vitral, cópias das configurações e consertos.",
+        sub: "Saúde do VitralNT, cópias das configurações e consertos.",
         icon: "\u{E9D9}",
         section: "Sistema",
         top: Top::None,
@@ -629,7 +629,7 @@ const PAGES: [Page; 22] = [
             ROW_RESTART,
             Row(Action::Export, "Exportar tudo", "Configurações, dock, temas, regras, notas e tarefas num arquivo só, para trocar de PC ou formatar."),
             Row(Action::Import, "Importar uma cópia", "Traz tudo de volta. O que você tem agora fica guardado antes."),
-            Row(Action::RestoreSettings, "Configurações anteriores", "Volta para a cópia automática de um dia anterior (o Vitral guarda 7)."),
+            Row(Action::RestoreSettings, "Configurações anteriores", "Volta para a cópia automática de um dia anterior (o VitralNT guarda 7)."),
             ROW_UPDATE,
         ],
     },
@@ -1770,7 +1770,7 @@ impl Prefs {
             c.color(1.0, 1.0, 1.0, 0.97);
             text::draw(d2d, &c.fonts.icon_big, c.brush, "\u{E713}", badge);
             c.white(0.95);
-            text::draw(d2d, brand, c.brush, "Vitral", rect(68.0 * s, 20.0 * s, 130.0 * s, 26.0 * s));
+            text::draw(d2d, brand, c.brush, "VitralNT", rect(68.0 * s, 20.0 * s, 130.0 * s, 26.0 * s));
             c.white(0.5);
             text::draw(d2d, &c.fonts.small, c.brush, "Configurações", rect(69.0 * s, 44.0 * s, 140.0 * s, 16.0 * s));
             // Busca (a caixa recebe DIP).
@@ -1844,7 +1844,7 @@ impl Prefs {
                 c.fill_round(rect((SIDE - 16.0) * s, ty, 3.0 * s, th), 1.5 * s);
             }
             c.white(0.32);
-            text::draw(d2d, &c.fonts.small, c.brush, concat!("Vitral ", env!("CARGO_PKG_VERSION")), rect(24.0 * s, hp - 34.0 * s, 160.0 * s, 16.0 * s));
+            text::draw(d2d, &c.fonts.small, c.brush, concat!("VitralNT ", env!("CARGO_PKG_VERSION")), rect(24.0 * s, hp - 34.0 * s, 160.0 * s, 16.0 * s));
 
             // --- cabeçalho ---
             let right = wp - 22.0 * s;
@@ -2067,7 +2067,7 @@ fn draw_overview(c: &Ctx, dwrite: &IDWriteFactory, card: D2D_RECT_F, v: &Snapsho
     let w = card.right - card.left - 36.0 * s;
     c.white(0.96);
     let usage = v.text(Action::Usage);
-    let line = if usage.is_empty() { tr("O Vitral está aberto").into_owned() } else { format!("{}: {usage}", tr("Memória do Vitral agora")) };
+    let line = if usage.is_empty() { tr("O VitralNT está aberto").into_owned() } else { format!("{}: {usage}", tr("Memória do VitralNT agora")) };
     text::draw(d2d, &c.fonts.title, c.brush, &line, rect(x, card.top + 14.0 * s, w, 22.0 * s));
     let parts: [(Action, &str); 7] = [
         (Action::Dock, "Dock"),

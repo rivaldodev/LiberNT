@@ -10,7 +10,7 @@ use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{PCWSTR, w};
 
-const CLASS: PCWSTR = w!("VitralRegua");
+const CLASS: PCWSTR = w!("VitralNTRegua");
 const THICK: i32 = 46;
 
 thread_local! {
@@ -49,7 +49,7 @@ pub fn toggle() {
         let Ok(h) = CreateWindowExW(
             WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_LAYERED,
             CLASS,
-            w!("Régua — Vitral"),
+            w!("Régua — VitralNT"),
             WS_POPUP,
             p.x - 300,
             p.y - THICK / 2,

@@ -541,7 +541,7 @@ struct Working(isize);
 impl Working {
     fn new() -> Self {
         ACTIVE.fetch_add(1, Ordering::AcqRel);
-        let h = unsafe { windows::Win32::System::Threading::CreateMutexW(None, false, windows_core::w!("Local\\VitralArquivos")) };
+        let h = unsafe { windows::Win32::System::Threading::CreateMutexW(None, false, windows_core::w!("Local\\VitralNTArquivos")) };
         Self(h.map_or(0, |h| h.0 as isize))
     }
 }

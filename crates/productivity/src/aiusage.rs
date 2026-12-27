@@ -450,7 +450,7 @@ fn claude(home: &Path, online: bool) -> Usage {
         match vitral_core::http::get_with(
             "api.anthropic.com",
             "/api/oauth/usage",
-            "Vitral",
+            "VitralNT",
             &[("Authorization", &auth), ("anthropic-beta", "oauth-2025-04-20"), ("Accept", "application/json")],
             256 * 1024,
         ) {
@@ -573,7 +573,7 @@ fn run_hidden(exe: &Path, args: &[&str], max_secs: u64) -> Option<String> {
 /// Err = mensagem curta para mostrar.
 pub fn ask(system: &str, text: &str, max_secs: u64) -> Result<String, String> {
     // Pasta vazia: a IA não lê projeto nenhum, só o texto mandado.
-    let dir = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("Vitral").join("ia");
+    let dir = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("VitralNT").join("ia");
     let _ = std::fs::create_dir_all(&dir);
     let run = |exe: &Path, args: &[&str]| match hidden_desktop::run(exe, args, &dir, max_secs) {
         Ok(out) => out,
@@ -634,7 +634,7 @@ mod hidden_desktop {
     use windows::Win32::System::StationsAndDesktops::{CreateDesktopW, DESKTOP_CONTROL_FLAGS};
     use windows::Win32::System::Threading::{CreateProcessW, TerminateProcess, WaitForSingleObject, CREATE_NO_WINDOW, CREATE_UNICODE_ENVIRONMENT, PROCESS_INFORMATION, STARTF_USESHOWWINDOW, STARTF_USESTDHANDLES, STARTUPINFOW};
 
-    const NAME: &str = "VitralOculto";
+    const NAME: &str = "VitralNTOculto";
 
     /// Cria a área uma vez e a mantém aberta enquanto o Vitral rodar.
     fn ready() -> bool {
@@ -901,7 +901,7 @@ fn app_server_rate_limits(exe: &Path) -> Option<String> {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
     let mut send = |s: &str| writeln!(stdin, "{s}").and_then(|_| stdin.flush()).is_ok();
     let mut answer = None;
-    if send(r#"{"method":"initialize","id":0,"params":{"clientInfo":{"name":"vitral","title":"Vitral","version":"0.1.0"}}}"#) {
+    if send(r#"{"method":"initialize","id":0,"params":{"clientInfo":{"name":"vitral","title":"VitralNT","version":"0.1.0"}}}"#) {
         while let Some(left) = deadline.checked_duration_since(std::time::Instant::now()) {
             let Ok(line) = rx.recv_timeout(left) else { break };
             let Some(v) = json::parse(&line) else { continue };

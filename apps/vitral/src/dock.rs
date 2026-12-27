@@ -35,7 +35,7 @@ use crate::preview::{self, Preview};
 use crate::sys;
 use crate::text::{self, Fonts};
 
-pub const CLASS_NAME: PCWSTR = w!("VitralDock");
+pub const CLASS_NAME: PCWSTR = w!("VitralNTDock");
 
 /// Altura da janela do dock (DIP): corpo + ícone ampliado + nome em cima.
 const WIN_H: f32 = 170.0;
@@ -657,7 +657,7 @@ impl Dock {
             let hwnd = CreateWindowExW(
                 WS_EX_NOREDIRECTIONBITMAP | WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE,
                 CLASS_NAME,
-                w!("Vitral Dock"),
+                w!("VitralNT Dock"),
                 WS_POPUP,
                 m.left,
                 m.bottom - WIN_H as i32,
@@ -1023,7 +1023,7 @@ impl Dock {
                 let Ok(h) = CreateWindowExW(
                     WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_LAYERED,
                     CLASS_NAME,
-                    w!("Vitral Dock (borda)"),
+                    w!("VitralNT Dock (borda)"),
                     WS_POPUP,
                     ex,
                     ey,
@@ -3763,7 +3763,7 @@ impl Dock {
     }
 }
 
-const ICON_PACK_README: &str = "Pacotes de ícones do Vitral\r\n\r\nCada pasta aqui é um pacote. Dentro dela, coloque imagens PNG (de preferência 256×256, com fundo transparente) ou arquivos ICO com o nome do programa: chrome.png, brave.png, explorer.png, Code.png. Também vale o nome que aparece no dock: Google Chrome.png.\r\n\r\nDepois escolha o pacote no menu do dock (botão direito → Pacote de ícones). Apps sem imagem no pacote continuam com o ícone de sempre.";
+const ICON_PACK_README: &str = "Pacotes de ícones do VitralNT\r\n\r\nCada pasta aqui é um pacote. Dentro dela, coloque imagens PNG (de preferência 256×256, com fundo transparente) ou arquivos ICO com o nome do programa: chrome.png, brave.png, explorer.png, Code.png. Também vale o nome que aparece no dock: Google Chrome.png.\r\n\r\nDepois escolha o pacote no menu do dock (botão direito → Pacote de ícones). Apps sem imagem no pacote continuam com o ícone de sempre.";
 
 /// O mouse está dentro da janela agora?
 unsafe fn cursor_inside(hwnd: HWND) -> bool {

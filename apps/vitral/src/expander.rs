@@ -32,7 +32,7 @@ pub fn file() -> std::path::PathBuf {
     vitral_core::paths::data_dir().join("expansoes.txt")
 }
 
-const EXAMPLE: &str = "# Expansor de texto do Vitral: uma abreviação por linha, no formato\r\n\
+const EXAMPLE: &str = "# Expansor de texto do VitralNT: uma abreviação por linha, no formato\r\n\
 # abreviação = texto\r\n\
 # Comece as abreviações com ; para não disparar sem querer. \\n vira uma nova linha.\r\n\
 ;data = {data}\r\n\

@@ -169,7 +169,7 @@ impl Store {
     }
 
     pub fn serialize(&self) -> String {
-        let mut out = String::from("# Vitral: tarefas (T), notas (N) e lembretes (R)\n");
+        let mut out = String::from("# VitralNT: tarefas (T), notas (N) e lembretes (R)\n");
         for t in &self.tasks {
             out.push_str(&format!("T\t{}\t{}\t{}\n", t.id, t.col, esc(&t.text)));
         }

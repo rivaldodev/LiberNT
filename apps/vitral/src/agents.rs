@@ -134,10 +134,10 @@ mod tests {
     fn simultaneous_projects_and_waiting_are_independent() {
         let now = Instant::now();
         let mut m = Sessions::default();
-        m.update("Codex", "Vitral", "1", State::Working, now);
+        m.update("Codex", "VitralNT", "1", State::Working, now);
         m.update("Codex", "Loja", "1", State::Working, now);
-        m.update("Codex", "Vitral", "2", State::Working, now);
-        m.update("Codex", "Vitral", "1", State::parse("pronto", "precisa de você"), now);
+        m.update("Codex", "VitralNT", "2", State::Working, now);
+        m.update("Codex", "VitralNT", "1", State::parse("pronto", "precisa de você"), now);
         assert_eq!(m.counts(), (2, 1));
         assert_eq!(m.list()[0].state, State::Waiting);
         assert!(!m.prune(now + HISTORY_TTL));

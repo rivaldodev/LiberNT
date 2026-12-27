@@ -16,7 +16,7 @@ use windows::Win32::System::Diagnostics::Etw::*;
 use windows::Win32::System::Threading::{CreateMutexW, ReleaseMutex, WaitForSingleObject};
 use windows_core::{GUID, PCWSTR, PWSTR, w};
 
-const SESSION: &str = "Vitral-FPS";
+const SESSION: &str = "VitralNT-FPS";
 /// Microsoft-Windows-DXGI: evento 42 = Present começou.
 const DXGI: GUID = GUID::from_u128(0xCA11C036_0102_4A2D_A6AD_F03CFED5D3C9);
 /// Microsoft-Windows-D3D9: evento 1 = Present começou.
@@ -45,7 +45,7 @@ struct SessionLease(HANDLE);
 impl SessionLease {
     fn acquire() -> Result<Self, FpsError> {
         // O diagnóstico de terminal e a faixa compartilham o mesmo nome de sessão ETW.
-        let mutex = unsafe { CreateMutexW(None, false, w!("Global\\VitralFpsEtw")) }
+        let mutex = unsafe { CreateMutexW(None, false, w!("Global\\VitralNTFpsEtw")) }
             .map_err(|e| FpsError::Other(e.code().0 as u32))?;
         let wait = unsafe { WaitForSingleObject(mutex, 0) };
         if wait == WAIT_OBJECT_0 || wait == WAIT_ABANDONED {

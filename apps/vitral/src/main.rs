@@ -209,7 +209,7 @@ fn main() {
     }));
 
     // Uma ilha só por usuário.
-    let _mutex = unsafe { CreateMutexW(None, true, w!("Local\\VitralIsland")) };
+    let _mutex = unsafe { CreateMutexW(None, true, w!("Local\\VitralNTIsland")) };
     let open_already = unsafe { GetLastError() } == ERROR_ALREADY_EXISTS;
     if opts.demo.is_some() && opts.quit_after.is_some() {
         options::set_side_demo();
@@ -221,7 +221,7 @@ fn main() {
                 r == WAIT_OBJECT_0 || r == WAIT_ABANDONED
             });
         if !took {
-            log::info!("o Vitral já está aberto; saindo");
+            log::info!("o VitralNT já está aberto; saindo");
             return;
         }
     }
@@ -234,7 +234,7 @@ fn main() {
     }
 
     let v = vitral_core::winver::get();
-    log::info!("Vitral {} iniciando em {} (build {}) com {:?}", env!("CARGO_PKG_VERSION"), v.label(), v.build, opts);
+    log::info!("VitralNT {} iniciando em {} (build {}) com {:?}", env!("CARGO_PKG_VERSION"), v.label(), v.build, opts);
     unsafe {
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);

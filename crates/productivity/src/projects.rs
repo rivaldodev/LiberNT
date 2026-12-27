@@ -126,7 +126,7 @@ mod tests {
     use super::*;
     #[test]
     fn helpers() {
-        assert_eq!(claude_key("C:/Users/Thiago Oliveira/Documents/Vitral"), "C--Users-Thiago-Oliveira-Documents-Vitral");
+        assert_eq!(claude_key("C:/Users/Thiago Oliveira/Documents/VitralNT"), "C--Users-Thiago-Oliveira-Documents-VitralNT");
         assert_eq!(from_file_uri("file:///c%3A/Users/x/meu%20proj").as_deref(), Some("c:/Users/x/meu proj"));
     }
 }

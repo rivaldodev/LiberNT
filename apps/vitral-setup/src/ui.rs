@@ -41,7 +41,7 @@ const RADIUS: f32 = 28.0;
 const WM_APP_STEP: u32 = WM_APP + 10;
 const WM_APP_FINISHED: u32 = WM_APP + 11;
 
-const ICON_PNG: &[u8] = include_bytes!("../../../packaging/icone/vitral-512.png");
+const ICON_PNG: &[u8] = include_bytes!("../../../packaging/icone/vitralnt-512.png");
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
@@ -442,7 +442,7 @@ impl Ui {
             (Page::Welcome, _, Mode::Install) => "Instalar",
             (Page::Welcome, _, Mode::Update) => "Atualizar",
             (Page::Welcome, _, Mode::Uninstall) => "Desinstalar",
-            (Page::Done, Hit::Primary, _) => "Abrir o Vitral",
+            (Page::Done, Hit::Primary, _) => "Abrir o VitralNT",
             (Page::Failed(_), Hit::Primary, _) => "Tentar de novo",
             _ => "Fechar",
         };
@@ -635,7 +635,7 @@ impl Ui {
             }
         }
         // Marca no canto.
-        self.text(gpu, kit, &tr("Instalador do Vitral"), &kit.small_left, R { x: 24.0, y: 16.0, w: 260.0, h: 28.0 }, white(0.5));
+        self.text(gpu, kit, &tr("Instalador do VitralNT"), &kit.small_left, R { x: 24.0, y: 16.0, w: 260.0, h: 28.0 }, white(0.5));
 
         // Ícone (balança devagar) ou o "certo"/erro.
         let (a0, dy0) = self.appear(0);
@@ -660,13 +660,13 @@ impl Ui {
 
         // Título e subtítulo.
         let (title, sub) = match (self.page, self.mode) {
-            (Page::Welcome, Mode::Uninstall) => (tr("Desinstalar o Vitral").into_owned(), tr("O Vitral sai deste computador. A barra do Windows volta ao normal.").into_owned()),
-            (Page::Welcome, Mode::Update) => ("Vitral".to_string(), tr("Uma versão já está instalada. Suas configurações ficam.").into_owned()),
-            (Page::Welcome, Mode::Install) => ("Vitral".to_string(), tr("Dock, barra superior e ilha dinâmica com Vidro Líquido.").into_owned()),
+            (Page::Welcome, Mode::Uninstall) => (tr("Desinstalar o VitralNT").into_owned(), tr("O VitralNT sai deste computador. A barra do Windows volta ao normal.").into_owned()),
+            (Page::Welcome, Mode::Update) => ("VitralNT".to_string(), tr("Uma versão já está instalada. Suas configurações ficam.").into_owned()),
+            (Page::Welcome, Mode::Install) => ("VitralNT".to_string(), tr("Dock, barra superior e ilha dinâmica com Vidro Líquido.").into_owned()),
             (Page::Working, Mode::Uninstall) => (tr("Desinstalando…").into_owned(), tr(self.step.label()).into_owned()),
             (Page::Working, _) => (tr("Instalando…").into_owned(), tr(self.step.label()).into_owned()),
-            (Page::Done, Mode::Uninstall) => (tr("Tudo pronto!").into_owned(), tr("O Vitral foi removido.").into_owned()),
-            (Page::Done, _) => (tr("Tudo pronto!").into_owned(), tr("O Vitral está instalado.").into_owned()),
+            (Page::Done, Mode::Uninstall) => (tr("Tudo pronto!").into_owned(), tr("O VitralNT foi removido.").into_owned()),
+            (Page::Done, _) => (tr("Tudo pronto!").into_owned(), tr("O VitralNT está instalado.").into_owned()),
             (Page::Failed(f), _) => (tr("Não deu certo").into_owned(), tr(f.label()).into_owned()),
         };
         let (a, dy) = self.appear(1);
@@ -1043,7 +1043,7 @@ pub fn run(mode: Mode, dir: PathBuf, opts: Options) -> i32 {
             hIcon: icon.unwrap_or_default(),
             hIconSm: icon.unwrap_or_default(),
             hCursor: LoadCursorW(None, IDC_ARROW).unwrap_or_default(),
-            lpszClassName: w!("VitralSetup"),
+            lpszClassName: w!("VitralNTSetup"),
             ..Default::default()
         };
         RegisterClassExW(&wc);
@@ -1069,12 +1069,12 @@ pub fn run(mode: Mode, dir: PathBuf, opts: Options) -> i32 {
         }
 
         let title = match mode {
-            Mode::Uninstall => tr("Desinstalar o Vitral").into_owned(),
-            _ => tr("Instalar o Vitral").into_owned(),
+            Mode::Uninstall => tr("Desinstalar o VitralNT").into_owned(),
+            _ => tr("Instalar o VitralNT").into_owned(),
         };
         let hwnd = match CreateWindowExW(
             if selftest { WS_EX_NOREDIRECTIONBITMAP | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE } else { WS_EX_NOREDIRECTIONBITMAP | WS_EX_APPWINDOW },
-            w!("VitralSetup"),
+            w!("VitralNTSetup"),
             &HSTRING::from(title),
             WS_POPUP | WS_MINIMIZEBOX | WS_SYSMENU,
             x,

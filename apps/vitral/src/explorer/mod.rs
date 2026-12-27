@@ -36,7 +36,7 @@ use work::{Op, PicKey, Undo};
 
 pub use work::{WM_APP_EXPLORER, WM_APP_FOLDER};
 
-pub const CLASS_NAME: PCWSTR = w!("VitralArquivos");
+pub const CLASS_NAME: PCWSTR = w!("VitralNTArquivos");
 /// Abrir uma pasta aqui (lParam: Box<PathBuf>; 0 = página inicial).
 pub const WM_APP_OPEN: u32 = WM_APP + 74;
 

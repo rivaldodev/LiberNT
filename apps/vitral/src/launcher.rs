@@ -1257,7 +1257,7 @@ impl Launcher {
             let _ = AppendMenuW(menu, MF_STRING, 7, &text::tw("Adicionar um app que não está na lista…"));
             crate::menu::set_icon(menu, 7, '\u{E710}');
             if portable.is_some() {
-                let _ = AppendMenuW(menu, MF_STRING, 8, &text::tw("Tirar dos apps do Vitral"));
+                let _ = AppendMenuW(menu, MF_STRING, 8, &text::tw("Tirar dos apps do VitralNT"));
                 crate::menu::set_icon(menu, 8, '\u{E738}');
             } else {
                 let _ = AppendMenuW(menu, MF_STRING, 6, &text::tw("Desinstalar ou alterar…"));
@@ -1284,12 +1284,12 @@ impl Launcher {
             8 => {
                 if let Some(lnk) = portable {
                     if std::fs::remove_file(&lnk).is_ok() {
-                        log::info!("apps: {name} tirado dos apps do Vitral");
+                        log::info!("apps: {name} tirado dos apps do VitralNT");
                         data.apps.lock().unwrap().retain(|(_, i)| *i != id);
                         data.grid_pins.retain(|p| *p != id);
                         data.apps_changed();
                         self.rebuild_keep(data);
-                        self.hint = Some(crate::text::trf("{} saiu dos apps do Vitral (o programa continua na pasta dele).", &name));
+                        self.hint = Some(crate::text::trf("{} saiu dos apps do VitralNT (o programa continua na pasta dele).", &name));
                     }
                 }
             }

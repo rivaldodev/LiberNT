@@ -107,15 +107,15 @@ mod tests {
     #[test]
     fn keeps_existing_and_toggles() {
         let mut v = json::parse(r#"{"model":"x","hooks":{"Stop":[{"hooks":[{"type":"command","command":"beep"}]}]}}"#).unwrap();
-        assert!(apply(&mut v, "C:\\v\\vitral.exe", true).unwrap());
+        assert!(apply(&mut v, "C:\\v\\vitralnt.exe", true).unwrap());
         let s = json::to_pretty(&v);
-        assert!(s.contains("beep") && s.contains("\\\"C:/v/vitral.exe\\\" --agente"));
+        assert!(s.contains("beep") && s.contains("\\\"C:/v/vitralnt.exe\\\" --agente"));
         assert_eq!(v.get("hooks").unwrap().get("Stop").unwrap().arr().len(), 2);
         // Ligar de novo não duplica.
-        apply(&mut v, "C:\\v\\vitral.exe", true).unwrap();
+        apply(&mut v, "C:\\v\\vitralnt.exe", true).unwrap();
         assert_eq!(v.get("hooks").unwrap().get("Stop").unwrap().arr().len(), 2);
         // Desligar tira só os nossos.
-        apply(&mut v, "C:\\v\\vitral.exe", false).unwrap();
+        apply(&mut v, "C:\\v\\vitralnt.exe", false).unwrap();
         let s = json::to_pretty(&v);
         assert!(s.contains("beep") && !s.contains("--agente") && !s.contains("UserPromptSubmit"));
         assert_eq!(v.get("model").unwrap().str(), Some("x"));

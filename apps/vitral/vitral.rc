@@ -1,5 +1,5 @@
 // Recursos do vitral.exe: ícone (desenho próprio, packaging/icone) e informações da versão.
-1 ICON "../../packaging/icone/vitral.ico"
+1 ICON "../../packaging/icone/vitralnt.ico"
 
 1 VERSIONINFO
 FILEVERSION VER_MAJOR,VER_MINOR,VER_PATCH,0
@@ -11,12 +11,14 @@ BEGIN
   BEGIN
     BLOCK "041604B0"
     BEGIN
-      VALUE "CompanyName", "Thiago Oliveira"
-      VALUE "FileDescription", "Vitral"
+      VALUE "CompanyName", "VitralNT"
+      VALUE "FileDescription", "VitralNT"
       VALUE "FileVersion", VER_STR
-      VALUE "InternalName", "vitral"
-      VALUE "OriginalFilename", "vitral.exe"
-      VALUE "ProductName", "Vitral"
+      VALUE "InternalName", "vitralnt"
+      VALUE "OriginalFilename", "vitralnt.exe"
+      VALUE "ProductName", "VitralNT"
+      VALUE "LegalCopyright", "Copyright (C) 2026 Thiago Oliveira (Vitral). GPL 3.0."
+      VALUE "Comments", "https://github.com/Wawrzenieck/Vitral"
       VALUE "ProductVersion", VER_STR
     END
   END

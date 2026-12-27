@@ -18,7 +18,7 @@ use vitral_render::{Gpu, Surface};
 use crate::draw;
 use crate::text::Fonts;
 
-pub const CLASS_NAME: PCWSTR = w!("VitralPainel");
+pub const CLASS_NAME: PCWSTR = w!("VitralNTPainel");
 
 pub struct GlassWin {
     pub hwnd: HWND,
@@ -76,7 +76,7 @@ impl GlassWin {
                 ex |= WS_EX_NOACTIVATE;
             }
             let (w, h) = (rect.right - rect.left, rect.bottom - rect.top);
-            let hwnd = CreateWindowExW(ex, class, w!("Vitral"), WS_POPUP, rect.left, rect.top, w, h, None, None, Some(hinst.into()), None)?;
+            let hwnd = CreateWindowExW(ex, class, w!("VitralNT"), WS_POPUP, rect.left, rect.top, w, h, None, None, Some(hinst.into()), None)?;
             if !prints {
                 let _ = SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE);
             }

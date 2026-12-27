@@ -17,7 +17,7 @@ use windows_core::{BOOL, PWSTR, w};
 /// Arquivo com o estado da barra antes de o Vitral mexer nela.
 pub fn state_file() -> PathBuf {
     let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
-    base.join("Vitral").join("barra.txt")
+    base.join("VitralNT").join("barra.txt")
 }
 
 /// O que o arquivo de estado guarda.
@@ -48,7 +48,7 @@ fn save_at(path: &Path, s: Saved) -> bool {
         let _ = std::fs::create_dir_all(dir);
     }
     let text = format!(
-        "# Estado da barra de tarefas antes do Vitral esconder (usado para devolver).\nocultar_automaticamente_original={}\n",
+        "# Estado da barra de tarefas antes do VitralNT esconder (usado para devolver).\nocultar_automaticamente_original={}\n",
         if s.was_autohide { "sim" } else { "não" }
     );
     std::fs::write(path, text).is_ok()
@@ -61,7 +61,7 @@ struct TaskbarLock(HANDLE);
 impl TaskbarLock {
     fn acquire() -> Option<Self> {
         unsafe {
-            let h = CreateMutexW(None, false, w!("Local\\VitralTaskbar")).ok()?;
+            let h = CreateMutexW(None, false, w!("Local\\VitralNTTaskbar")).ok()?;
             let r = WaitForSingleObject(h, 1500);
             if r == WAIT_OBJECT_0 || r == WAIT_ABANDONED {
                 Some(Self(h))
@@ -335,7 +335,7 @@ mod tests {
     #[test]
     #[ignore]
     fn hides_and_returns_the_real_bar() {
-        assert!(saved().is_none(), "o Vitral está cuidando da barra agora");
+        assert!(saved().is_none(), "o VitralNT está cuidando da barra agora");
         let visible = || tray_windows().iter().filter(|h| unsafe { IsWindowVisible(**h).as_bool() }).count();
         let (total, before) = (tray_windows().len(), appbar(None));
         let wait = || std::thread::sleep(std::time::Duration::from_millis(400));

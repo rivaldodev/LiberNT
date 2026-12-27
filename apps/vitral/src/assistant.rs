@@ -379,7 +379,7 @@ fn ask_here(question: String, notify: HWND) -> u64 {
         format!("{:04}-{:02}-{:02}", t.wYear, t.wMonth, t.wDay)
     };
     let sys = format!(
-        "You are the built-in assistant of Vitral, a desktop shell for Windows. Today is {today}. \
+        "You are the built-in assistant of VitralNT, a desktop shell for Windows. Today is {today}. \
          Answer the user's message directly, in the same language the user wrote in, clearly and briefly \
          (usually under 150 words). Use plain text: no Markdown headings, tables or bold; short lists with \"- \" are fine. \
          You cannot browse the web, see the screen or run anything on this PC: when a question needs live or very \

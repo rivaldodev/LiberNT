@@ -139,7 +139,7 @@ pub fn ensure_theme_example() -> std::path::PathBuf {
     dir
 }
 
-const THEME_EXAMPLE: &str = "# Tema do Vitral. Copie este arquivo, mude o nome e os valores.\r\n# Tudo é opcional; o que faltar fica igual ao tema base.\r\n\r\n# base: vidro_liquido, vidro, acrilico, suave ou preto\r\nbase = vidro_liquido\r\n# cor do vidro: #RRGGBB ou R G B\r\ncor = #3A1E2E\r\n# quanto da cor aparece (0 a 1)\r\nopacidade = 0.42\r\n# cantos: soma ao arredondado (pode ser negativo)\r\ncantos = 2\r\n# refração e brilho da borda: 1 = normal\r\nrefracao = 1.1\r\nbrilho = 1.2\r\n# granulado (0 a 0,3) e saturação do fundo (1 = normal)\r\ngranulado = 0.02\r\nsaturacao = 1.3\r\n# cor de destaque (botões, seleção)\r\ndestaque = #FF8A5B\r\n";
+const THEME_EXAMPLE: &str = "# Tema do VitralNT. Copie este arquivo, mude o nome e os valores.\r\n# Tudo é opcional; o que faltar fica igual ao tema base.\r\n\r\n# base: vidro_liquido, vidro, acrilico, suave ou preto\r\nbase = vidro_liquido\r\n# cor do vidro: #RRGGBB ou R G B\r\ncor = #3A1E2E\r\n# quanto da cor aparece (0 a 1)\r\nopacidade = 0.42\r\n# cantos: soma ao arredondado (pode ser negativo)\r\ncantos = 2\r\n# refração e brilho da borda: 1 = normal\r\nrefracao = 1.1\r\nbrilho = 1.2\r\n# granulado (0 a 0,3) e saturação do fundo (1 = normal)\r\ngranulado = 0.02\r\nsaturacao = 1.3\r\n# cor de destaque (botões, seleção)\r\ndestaque = #FF8A5B\r\n";
 
 /// Ajustes do editor visual, por cima de qualquer tema: (chave na configuração, padrão).
 /// Refração, opacidade, borda, reflexos, granulação e sombras multiplicam; cantos somam (px).

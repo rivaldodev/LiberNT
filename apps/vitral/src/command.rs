@@ -245,12 +245,12 @@ pub fn parse(raw: &str, clip: Option<&str>) -> Vec<Out> {
             let simple = |s: &str| s.to_lowercase().replace('í', "i").replace('á', "a").replace('ó', "o").replace('é', "e");
             for p in crate::appearance::PRESETS {
                 if simple(p.1).contains(&simple(&want)) || p.0.contains(&want) {
-                    out.push(run(Cmd::VitralTheme(format!("pronto:{}", p.0)), format!("{} {}", tr("Tema do Vitral:"), p.1), "Dock, barra, ilha e painéis"));
+                    out.push(run(Cmd::VitralTheme(format!("pronto:{}", p.0)), format!("{} {}", tr("Tema do VitralNT:"), p.1), "Dock, barra, ilha e painéis"));
                 }
             }
             for b in crate::appearance::Theme::ALL {
                 if simple(&tr(b.label())).contains(&simple(&want)) || b.key().contains(&want) {
-                    out.push(run(Cmd::VitralTheme(b.key().to_string()), format!("{} {}", tr("Tema do Vitral:"), tr(b.label())), "Dock, barra, ilha e painéis"));
+                    out.push(run(Cmd::VitralTheme(b.key().to_string()), format!("{} {}", tr("Tema do VitralNT:"), tr(b.label())), "Dock, barra, ilha e painéis"));
                 }
             }
         }
@@ -302,13 +302,13 @@ pub fn parse(raw: &str, clip: Option<&str>) -> Vec<Out> {
     } else if PIN.contains(&low.as_str()) {
         out.push(run(Cmd::PinImage(None), tr("Fixar o último print na tela").into_owned(), "Arraste; rodinha muda o tamanho; Esc fecha"));
     } else if ["parar gravacao", "parar de gravar", "stop recording", "detener grabacion", "arreter l'enregistrement", "ferma registrazione"].iter().any(|w| low.starts_with(w)) {
-        out.push(run(Cmd::RecordStop, tr("Parar a gravação").into_owned(), "O arquivo vai para Vídeos › Vitral"));
+        out.push(run(Cmd::RecordStop, tr("Parar a gravação").into_owned(), "O arquivo vai para Vídeos › VitralNT"));
     } else if ["gravar gif", "gif", "record gif", "grabar gif", "enregistrer gif", "registra gif"].iter().any(|w| low == *w || low.starts_with(&format!("{w} "))) {
-        out.push(run(Cmd::Record(true), tr("Gravar a tela em GIF").into_owned(), "Até 60 s; o arquivo vai para Vídeos › Vitral"));
+        out.push(run(Cmd::Record(true), tr("Gravar a tela em GIF").into_owned(), "Até 60 s; o arquivo vai para Vídeos › VitralNT"));
         out.push(run(Cmd::Record(false), tr("Gravar a tela em vídeo (MP4)").into_owned(), "Arraste para escolher a área"));
     } else if ["gravar tela", "gravar a tela", "gravar video", "gravacao de tela", "gravar", "record screen", "screen recording", "grabar pantalla", "enregistrer l'ecran", "registra schermo"].iter().any(|w| low == *w || low.starts_with(&format!("{w} "))) {
         out.push(run(Cmd::Record(false), tr("Gravar a tela em vídeo (MP4)").into_owned(), "Arraste para escolher a área"));
-        out.push(run(Cmd::Record(true), tr("Gravar a tela em GIF").into_owned(), "Até 60 s; o arquivo vai para Vídeos › Vitral"));
+        out.push(run(Cmd::Record(true), tr("Gravar a tela em GIF").into_owned(), "Até 60 s; o arquivo vai para Vídeos › VitralNT"));
     } else if ["anotar", "anotar print", "marcar print", "editar print", "annotate", "anotar captura", "anotar imagem", "annoter", "annota"].iter().any(|w| low == *w) {
         out.push(run(Cmd::Annotate(None), tr("Anotar o último print").into_owned(), "Setas, caixas, marca-texto, desfoque, tarja e números"));
     } else if is(first, SNIP) && rest.iter().all(|w| w.chars().all(|c| c.is_ascii_digit()) || ["s", "seg", "segundos", "sec"].contains(w)) {
@@ -416,7 +416,7 @@ fn files(low: &str, first: &str, raw_rest: &str) -> Option<Vec<Out>> {
     } else if starts(&["regua", "regua de pixels", "ruler", "pixel ruler", "regla", "regle", "righello"]) {
         v.push(run(Cmd::Ruler, tr("Régua de pixels").into_owned(), "Arraste; R gira; setas movem 1 px; Esc fecha"));
     } else if starts(&["explorador", "explorer", "arquivos", "files", "file explorer", "archivos", "fichiers", "explorateur", "esplora file"]) {
-        v.push(run(Cmd::Explorer, tr("Explorador de arquivos").into_owned(), "Suas pastas numa janela do Vitral (Ctrl+Alt+E)"));
+        v.push(run(Cmd::Explorer, tr("Explorador de arquivos").into_owned(), "Suas pastas numa janela do VitralNT (Ctrl+Alt+E)"));
     } else if starts(&["visao das janelas", "janelas", "todas as janelas", "overview", "all windows", "ventanas", "fenetres", "finestre", "окна", "ウィンドウ", "窗口"]) {
         v.push(run(Cmd::Overview, tr("Visão das janelas").into_owned(), "Ctrl+Alt+J mostra todas as janelas e áreas de trabalho de uma vez."));
     } else if starts(&["modo leitura", "leitura", "reading mode", "modo lectura", "mode lecture", "modalita lettura"]) {

@@ -11,7 +11,7 @@ use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{HSTRING, PCWSTR, w};
 
-const CLASS: PCWSTR = w!("VitralNota");
+const CLASS: PCWSTR = w!("VitralNTNota");
 const BAR: i32 = 24;
 const ID_EDIT: usize = 1;
 
@@ -97,7 +97,7 @@ fn open(file: PathBuf, initial: Option<&str>) {
             let n = count() as i32 * 28;
             (p.x - 120 + n, p.y - 40 + n, 260, 220)
         });
-        let Ok(hwnd) = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, CLASS, w!("Nota — Vitral"), WS_POPUP | WS_THICKFRAME, x, y, w, h, None, None, Some(module.into()), None) else { return };
+        let Ok(hwnd) = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, CLASS, w!("Nota — VitralNT"), WS_POPUP | WS_THICKFRAME, x, y, w, h, None, None, Some(module.into()), None) else { return };
         let edit = CreateWindowExW(
             WINDOW_EX_STYLE(0),
             w!("EDIT"),

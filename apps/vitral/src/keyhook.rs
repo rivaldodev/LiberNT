@@ -79,8 +79,8 @@ pub fn start(target: HWND) {
         let inst = GetModuleHandleW(None).ok();
         let hook = SetWindowsHookExW(WH_KEYBOARD_LL, Some(proc), inst.map(|h| h.into()), 0);
         match &hook {
-            Ok(_) => log::info!("Alt+Tab do Vitral ligado"),
-            Err(e) => log::warn!("Alt+Tab do Vitral: não deu para vigiar o teclado ({e})"),
+            Ok(_) => log::info!("Alt+Tab do VitralNT ligado"),
+            Err(e) => log::warn!("Alt+Tab do VitralNT: não deu para vigiar o teclado ({e})"),
         }
         let mut msg = MSG::default();
         while GetMessageW(&mut msg, None, 0, 0).as_bool() {
@@ -91,7 +91,7 @@ pub fn start(target: HWND) {
         }
         SWITCHING.store(false, Ordering::Relaxed);
         THREAD.store(0, Ordering::Relaxed);
-        log::info!("Alt+Tab do Vitral desligado");
+        log::info!("Alt+Tab do VitralNT desligado");
     });
 }
 

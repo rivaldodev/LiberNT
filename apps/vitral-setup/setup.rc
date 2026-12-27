@@ -1,5 +1,5 @@
 // Recursos do instalador: ícone (desenho próprio, packaging/icone) e informações da versão.
-1 ICON "../../packaging/icone/vitral.ico"
+1 ICON "../../packaging/icone/vitralnt.ico"
 1 24 "setup.manifest"
 
 1 VERSIONINFO
@@ -12,12 +12,13 @@ BEGIN
   BEGIN
     BLOCK "041604B0"
     BEGIN
-      VALUE "CompanyName", "Thiago Oliveira"
-      VALUE "FileDescription", "Instalador do Vitral"
+      VALUE "CompanyName", "VitralNT"
+      VALUE "FileDescription", "Instalador do VitralNT"
       VALUE "FileVersion", VER_STR
-      VALUE "InternalName", "vitral-setup"
-      VALUE "OriginalFilename", "vitral-setup.exe"
-      VALUE "ProductName", "Vitral"
+      VALUE "InternalName", "vitralnt-setup"
+      VALUE "OriginalFilename", "vitralnt-setup.exe"
+      VALUE "ProductName", "VitralNT"
+      VALUE "LegalCopyright", "Copyright (C) 2026 Thiago Oliveira (Vitral). GPL 3.0."
       VALUE "ProductVersion", VER_STR
     END
   END

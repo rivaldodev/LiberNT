@@ -24,7 +24,7 @@ use crate::draw::{self, Ctx};
 use crate::glasswin::{GlassWin, panel_params};
 use crate::text::{Fonts, glyph};
 
-const CLASS_NAME: PCWSTR = w!("VitralMenu");
+const CLASS_NAME: PCWSTR = w!("VitralNTMenu");
 
 /// Medidas em pixels lógicos (multiplicadas pela escala do monitor).
 const PAD: f32 = 6.0;

@@ -14,7 +14,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyState, ReleaseCapture, S
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{PCWSTR, w};
 
-const CLASS: PCWSTR = w!("VitralAnnotate");
+const CLASS: PCWSTR = w!("VitralNTAnnotate");
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Tool {
@@ -130,7 +130,7 @@ pub fn open(path: &Path) -> bool {
         let mut r = RECT { left: 0, top: 0, right: cw, bottom: ch };
         let _ = AdjustWindowRectEx(&mut r, WS_OVERLAPPEDWINDOW, false, WINDOW_EX_STYLE(0));
         let (fw, fh) = ((r.right - r.left).min(ww), (r.bottom - r.top).min(wh));
-        let title = format!("{} — Vitral", vitral_core::i18n::tr("Anotar captura"));
+        let title = format!("{} — VitralNT", vitral_core::i18n::tr("Anotar captura"));
         let Ok(hwnd) = CreateWindowExW(
             WINDOW_EX_STYLE(0),
             CLASS,
@@ -480,7 +480,7 @@ fn pictures_dir() -> PathBuf {
         })
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
-    base.join("Vitral")
+    base.join("VitralNT")
 }
 
 fn write_png(dir: &Path) -> Option<PathBuf> {
@@ -505,7 +505,7 @@ fn set_status(s: String) {
 /// Copia como imagem (DIB para todos os apps e PNG para os que preferem).
 fn copy(hwnd: HWND) -> bool {
     let Some((w, h, px)) = result_pixels() else { return false };
-    let png = write_png(&std::env::temp_dir().join("Vitral")).and_then(|p| {
+    let png = write_png(&std::env::temp_dir().join("VitralNT")).and_then(|p| {
         let b = std::fs::read(&p).ok();
         let _ = std::fs::remove_file(&p);
         b
@@ -573,11 +573,11 @@ fn press(hwnd: HWND, b: Btn) {
         }
         Btn::Copy => set_status(if copy(hwnd) { tr("Copiado ✓").into_owned() } else { tr("Não deu para copiar").into_owned() }),
         Btn::Save => match write_png(&pictures_dir()) {
-            Some(_) => set_status(tr("Salvo em Imagens › Vitral ✓").into_owned()),
+            Some(_) => set_status(tr("Salvo em Imagens › VitralNT ✓").into_owned()),
             None => set_status(tr("Não deu para salvar").into_owned()),
         },
         Btn::Drag => {
-            if let Some(p) = write_png(&std::env::temp_dir().join("Vitral").join("arrastar")) {
+            if let Some(p) = write_png(&std::env::temp_dir().join("VitralNT").join("arrastar")) {
                 if crate::dragout::drag_file(&p) {
                     set_status(tr("Enviado ✓").into_owned());
                 }

@@ -83,7 +83,7 @@ unsafe fn run(src: HWND, from: RECT, to: RECT) {
             cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
             lpfnWndProc: Some(wndproc),
             hInstance: hinst,
-            lpszClassName: w!("VitralMinimizar"),
+            lpszClassName: w!("VitralNTMinimizar"),
             ..Default::default()
         };
         RegisterClassExW(&wc);
@@ -105,7 +105,7 @@ unsafe fn run(src: HWND, from: RECT, to: RECT) {
     let host = unsafe {
         CreateWindowExW(
             WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP | WS_EX_LAYERED | WS_EX_TRANSPARENT,
-            w!("VitralMinimizar"),
+            w!("VitralNTMinimizar"),
             w!(""),
             WS_POPUP,
             ux,

@@ -11,7 +11,7 @@ use windows_core::{PCWSTR, w};
 
 const RUN: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
 const APPROVED: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run");
-const NAME: PCWSTR = w!("Vitral");
+const NAME: PCWSTR = w!("VitralNT");
 
 /// Comando gravado: o próprio executável, entre aspas, com a marca de início automático.
 fn command() -> Option<String> {
@@ -57,7 +57,7 @@ pub fn packaged() -> bool {
 }
 
 /// Id da tarefa de inicialização no AppxManifest.xml.
-const TASK_ID: &str = "VitralInicio";
+const TASK_ID: &str = "VitralNTInicio";
 
 fn startup_task() -> windows_core::Result<windows::ApplicationModel::StartupTask> {
     use windows::ApplicationModel::StartupTask;

@@ -437,7 +437,7 @@ fn open(gpu: &Gpu, f: &Flight, shot: &Shot) -> windows_core::Result<View> {
     unsafe {
         let hinst: HINSTANCE = GetModuleHandleW(None)?.into();
         CLASS.call_once(|| {
-            let wc = WNDCLASSEXW { cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32, lpfnWndProc: Some(wndproc), hInstance: hinst, lpszClassName: w!("VitralGenio"), ..Default::default() };
+            let wc = WNDCLASSEXW { cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32, lpfnWndProc: Some(wndproc), hInstance: hinst, lpszClassName: w!("VitralNTGenio"), ..Default::default() };
             RegisterClassExW(&wc);
         });
         let (r, i) = (shot.rect, f.icon);
@@ -446,7 +446,7 @@ fn open(gpu: &Gpu, f: &Flight, shot: &Shot) -> windows_core::Result<View> {
         // Camada + transparente: o mouse atravessa (o dock continua recebendo os cliques).
         let host = CreateWindowExW(
             WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP | WS_EX_LAYERED | WS_EX_TRANSPARENT,
-            w!("VitralGenio"),
+            w!("VitralNTGenio"),
             w!(""),
             WS_POPUP,
             all.left,

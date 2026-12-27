@@ -10,7 +10,7 @@ use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{PCWSTR, w};
 
-const CLASS: PCWSTR = w!("VitralLeitura");
+const CLASS: PCWSTR = w!("VitralNTLeitura");
 
 thread_local! {
     static WIN: Cell<isize> = const { Cell::new(0) };
@@ -47,7 +47,7 @@ pub fn toggle(alpha: u8) -> bool {
         let Ok(hwnd) = CreateWindowExW(
             WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
             CLASS,
-            w!("Modo leitura — Vitral"),
+            w!("Modo leitura — VitralNT"),
             WS_POPUP,
             x,
             y,

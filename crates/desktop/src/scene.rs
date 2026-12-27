@@ -32,7 +32,7 @@ fn pixel(scene: Scene) -> &'static [u8] {
         Scene::Silk => include_bytes!(concat!(env!("OUT_DIR"), "/wallpaper_silk.cso")),
     }
 }
-const CLASS: PCWSTR = w!("VitralPapelDeParede");
+const CLASS: PCWSTR = w!("VitralNTPapelDeParede");
 
 /// Bytes das imagens de tela do papel de parede (para o monitor de consumo).
 pub static BYTES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -270,7 +270,7 @@ impl Screen {
             CreateWindowExW(
                 WS_EX_NOACTIVATE,
                 CLASS,
-                w!("Vitral papel de parede"),
+                w!("VitralNT papel de parede"),
                 WS_CHILD | WS_VISIBLE | WS_DISABLED | WS_CLIPSIBLINGS,
                 pt[0].x,
                 pt[0].y,

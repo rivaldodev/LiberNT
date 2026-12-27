@@ -173,7 +173,7 @@ impl Item {
     pub fn label(self) -> &'static str {
         match self {
             Item::Desktop => "Área de trabalho",
-            Item::Settings => "Configurações do Vitral",
+            Item::Settings => "Configurações do VitralNT",
             Item::Panel => "Painel de Controle do Windows",
             Item::Trash => "Lixeira",
             Item::Search => "Busca rápida",
@@ -2217,8 +2217,8 @@ impl TopBar {
             (Some((h @ (Hit::Settings | Hit::Control | Hit::PowerMenu | Hit::Start), since)), _) if now.duration_since(since) >= TIP_DELAY && self.panel.is_none() => {
                 let r = self.hits.iter().find(|(x, _)| *x == h).map(|(_, r)| *r);
                 let t = match (h, &self.new_version) {
-                    (Hit::Settings, Some(v)) => crate::text::trf("Configurações do Vitral · versão {} disponível", v),
-                    (Hit::Settings, None) => vitral_core::i18n::tr("Configurações do Vitral").into_owned(),
+                    (Hit::Settings, Some(v)) => crate::text::trf("Configurações do VitralNT · versão {} disponível", v),
+                    (Hit::Settings, None) => vitral_core::i18n::tr("Configurações do VitralNT").into_owned(),
                     (Hit::Control, _) => vitral_core::i18n::tr("Central de controle: rede, som, brilho e microfone").into_owned(),
                     (Hit::PowerMenu, _) => vitral_core::i18n::tr("Desligar, reiniciar, suspender ou bloquear").into_owned(),
                     _ => vitral_core::i18n::tr("Busca rápida").into_owned(),
@@ -3027,7 +3027,7 @@ impl TopBar {
                 crate::menu::set_icon(menu, C_UPDATE, '\u{E896}');
                 let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
             }
-            let _ = AppendMenuW(menu, MF_STRING, C_PREFS, &crate::text::tw("Configurações do Vitral\tCtrl+Alt+Shift+S"));
+            let _ = AppendMenuW(menu, MF_STRING, C_PREFS, &crate::text::tw("Configurações do VitralNT\tCtrl+Alt+Shift+S"));
             crate::menu::set_icon(menu, C_PREFS, '\u{E713}');
             let _ = AppendMenuW(menu, MF_STRING, C_PHONE, &crate::text::tw("Conectar o celular (QR Code)…"));
             crate::menu::set_icon(menu, C_PHONE, '\u{E8EA}');
@@ -3082,7 +3082,7 @@ impl TopBar {
                     }
                     let _ = AppendMenuW(sub, MF_SEPARATOR, 0, PCWSTR::null());
                     let on = settings.get_bool("iniciar_do_vitral", true);
-                    let _ = AppendMenuW(sub, if on { MF_STRING | MF_CHECKED } else { MF_STRING }, C_START, &crate::text::tw("Botão Iniciar abre o menu do Vitral"));
+                    let _ = AppendMenuW(sub, if on { MF_STRING | MF_CHECKED } else { MF_STRING }, C_START, &crate::text::tw("Botão Iniciar abre o menu do VitralNT"));
                     let on = settings.get_bool("historico_imagens", true);
                     let _ = AppendMenuW(sub, if on { MF_STRING | MF_CHECKED } else { MF_STRING }, C_IMAGES, &crate::text::tw("Guardar imagens copiadas no histórico"));
                     let _ = AppendMenuW(sub, MF_STRING, C_SHELF, &crate::text::tw("Esvaziar a prateleira de arquivos"));
@@ -3091,7 +3091,7 @@ impl TopBar {
             }
             if let Ok(sub) = CreatePopupMenu() {
                 let on = settings.get_bool("alt_tab_vitral", true);
-                let _ = AppendMenuW(sub, if on { MF_STRING | MF_CHECKED } else { MF_STRING }, C_ALTTAB, &crate::text::tw("Alt+Tab do Vitral (miniaturas ao vivo)"));
+                let _ = AppendMenuW(sub, if on { MF_STRING | MF_CHECKED } else { MF_STRING }, C_ALTTAB, &crate::text::tw("Alt+Tab do VitralNT (miniaturas ao vivo)"));
                 let on = settings.get_bool("janelas_teclado", true);
                 let _ = AppendMenuW(sub, if on { MF_STRING | MF_CHECKED } else { MF_STRING }, C_TILE, &crate::text::tw("Atalhos Win+Alt: organizar janelas e F1–F9 para ir às áreas"));
                 let on = settings.get_bool("minimizar_no_dock", true);
@@ -3261,7 +3261,7 @@ impl TopBar {
                         log::warn!("avisos do Claude Code: {e}");
                         let msg = HSTRING::from(format!("Não deu para mudar os avisos do Claude Code:\n{e}"));
                         unsafe {
-                            let _ = MessageBoxW(Some(self.hwnd), &msg, w!("Vitral"), MB_OK | MB_ICONWARNING);
+                            let _ = MessageBoxW(Some(self.hwnd), &msg, w!("VitralNT"), MB_OK | MB_ICONWARNING);
                         }
                     }
                 }
@@ -3301,7 +3301,7 @@ impl TopBar {
                         let _ = MessageBoxW(
                             Some(self.hwnd),
                             w!("Pronto. Para o FPS aparecer, saia da sua conta do Windows e entre de novo (ou reinicie o computador) uma vez."),
-                            w!("Vitral"),
+                            w!("VitralNT"),
                             MB_OK | MB_ICONINFORMATION,
                         );
                     }

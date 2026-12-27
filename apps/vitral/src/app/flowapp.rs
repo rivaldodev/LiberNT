@@ -413,7 +413,7 @@ impl App {
                 }
             }
             if !shown {
-                self.flow_popup("Vitral Flow".into(), title, None);
+                self.flow_popup("VitralNT Flow".into(), title, None);
             }
         }
         self.flow_refresh_fx();

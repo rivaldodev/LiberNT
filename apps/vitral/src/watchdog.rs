@@ -334,7 +334,7 @@ fn restart_exit_code(spawned_pid: Option<u32>, handoff_recorded: bool) -> u32 {
 
 /// Fecha e abre de novo a pedido da pessoa (para uma cópia importada valer). Só volta se falhar.
 pub fn relaunch() {
-    log::info!("abrindo o Vitral de novo");
+    log::info!("abrindo o VitralNT de novo");
     relaunch_as(1);
 }
 

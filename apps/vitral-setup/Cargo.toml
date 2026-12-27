@@ -1,13 +1,13 @@
 [package]
 name = "vitral-setup"
-description = "Instalador do Vitral (Vidro Líquido, sem administrador)."
+description = "Instalador do VitralNT (Vidro Líquido, sem administrador)."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "vitral-setup"
+name = "vitralnt-setup"
 path = "src/main.rs"
 
 [dependencies]

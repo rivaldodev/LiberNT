@@ -11,7 +11,7 @@ use windows::core::{PCWSTR, w};
 
 use super::qr::Qr;
 
-const CLASS: PCWSTR = w!("VitralCelular");
+const CLASS: PCWSTR = w!("VitralNTCelular");
 pub const CMD_NEW_KEY: usize = 1;
 pub const CMD_TURN_OFF: usize = 2;
 
@@ -84,7 +84,7 @@ pub fn show(owner: HWND, url: &str, public: &str, prints: bool) {
         let Ok(hwnd) = CreateWindowExW(
             WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
             CLASS,
-            w!("Conectar o celular — Vitral"),
+            w!("Conectar o celular — VitralNT"),
             WS_CAPTION | WS_SYSMENU | WS_POPUP,
             work.left + (work.right - work.left - w) / 2,
             work.top + (work.bottom - work.top - h) / 2,

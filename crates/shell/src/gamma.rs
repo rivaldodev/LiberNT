@@ -22,7 +22,7 @@ unsafe extern "system" {
 /// Arquivo que marca "a tela está com a luz noturna aplicada" (o vigia limpa se o Vitral cair).
 pub fn flag_file() -> PathBuf {
     let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
-    base.join("Vitral").join("luz_noturna.txt")
+    base.join("VitralNT").join("luz_noturna.txt")
 }
 
 /// Multiplicadores (vermelho, verde, azul) de uma temperatura de cor em kelvin.
@@ -124,7 +124,7 @@ pub fn apply(strength: f32, warmest: f32) -> f32 {
             if let Some(d) = flag.parent() {
                 let _ = std::fs::create_dir_all(d);
             }
-            let _ = std::fs::write(&flag, "# A luz noturna do Vitral está aplicada (o vigia devolve as cores normais se o Vitral fechar).\n");
+            let _ = std::fs::write(&flag, "# A luz noturna do VitralNT está aplicada (o vigia devolve as cores normais se o VitralNT fechar).\n");
         }
     } else {
         let _ = std::fs::remove_file(&flag);

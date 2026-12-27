@@ -25,24 +25,24 @@ use windows::Win32::UI::Shell::{FOLDERID_Desktop, FOLDERID_Programs, IShellLinkW
 use windows::Win32::UI::WindowsAndMessaging::{EnumWindows, GetClassNameW, GetWindowThreadProcessId, PostMessageW, WM_CLOSE};
 use windows_core::{BOOL, HSTRING, Interface, PCWSTR, PWSTR, w};
 
-pub const VITRAL: &[u8] = include_bytes!(concat!(env!("VITRAL_PAYLOAD_DIR"), "/vitral.exe"));
-pub const GUARD: &[u8] = include_bytes!(concat!(env!("VITRAL_PAYLOAD_DIR"), "/vitral-guard.exe"));
+pub const VITRAL: &[u8] = include_bytes!(concat!(env!("VITRAL_PAYLOAD_DIR"), "/vitralnt.exe"));
+pub const GUARD: &[u8] = include_bytes!(concat!(env!("VITRAL_PAYLOAD_DIR"), "/vitralnt-guard.exe"));
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 const RUN: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
-const UNINSTALL: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Vitral");
+const UNINSTALL: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\VitralNT");
 /// Nome do instalador dentro da pasta do Vitral (serve para desinstalar).
-pub const SETUP_NAME: &str = "vitral-setup.exe";
+pub const SETUP_NAME: &str = "vitralnt-setup.exe";
 
 /// Pasta padrão: `%LOCALAPPDATA%\Programs\Vitral`.
 pub fn default_dir() -> PathBuf {
     let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
-    base.join("Programs").join("Vitral")
+    base.join("Programs").join("VitralNT")
 }
 
 /// Já existe um Vitral nessa pasta?
 pub fn installed(dir: &Path) -> bool {
-    dir.join("vitral.exe").exists()
+    dir.join("vitralnt.exe").exists()
 }
 
 /// Opções escolhidas na tela.
@@ -68,7 +68,7 @@ pub enum Step {
 impl Step {
     pub fn label(self) -> &'static str {
         match self {
-            Step::Closing => "Fechando o Vitral aberto…",
+            Step::Closing => "Fechando o VitralNT aberto…",
             Step::Copying => "Copiando arquivos…",
             Step::Shortcuts => "Criando atalhos…",
             Step::Registering => "Quase lá…",
@@ -98,8 +98,8 @@ pub enum Failure {
 impl Failure {
     pub fn label(self) -> &'static str {
         match self {
-            Failure::StillRunning => "Não deu para fechar o Vitral aberto. Feche-o e tente de novo.",
-            Failure::Write => "Não deu para gravar os arquivos. Feche o Vitral e tente de novo.",
+            Failure::StillRunning => "Não deu para fechar o VitralNT aberto. Feche-o e tente de novo.",
+            Failure::Write => "Não deu para gravar os arquivos. Feche o VitralNT e tente de novo.",
         }
     }
 }
@@ -152,7 +152,7 @@ fn wait_exit(pid: u32, timeout: Duration) -> bool {
 unsafe extern "system" fn collect_island(hwnd: HWND, lp: LPARAM) -> BOOL {
     let mut buf = [0u16; 64];
     let n = unsafe { GetClassNameW(hwnd, &mut buf) } as usize;
-    if String::from_utf16_lossy(&buf[..n]) == "VitralIsland" {
+    if String::from_utf16_lossy(&buf[..n]) == "VitralNTIsland" {
         let list = unsafe { &mut *(lp.0 as *mut Vec<HWND>) };
         list.push(hwnd);
     }
@@ -190,7 +190,7 @@ pub fn close_running(dir: &Path) -> bool {
     }
     // O vigia sai sozinho logo depois do Vitral; espera um pouco e só então força os da nossa pasta.
     let inside = |pid: u32| process_path(pid).is_some_and(|p| p.parent().is_some_and(|d| same_dir(d, dir)));
-    for name in ["vitral.exe", "vitral-guard.exe"] {
+    for name in ["vitralnt.exe", "vitralnt-guard.exe"] {
         for pid in pids_named(name).into_iter().filter(|p| inside(*p)) {
             if !wait_exit(pid, Duration::from_secs(4)) {
                 unsafe {
@@ -203,14 +203,14 @@ pub fn close_running(dir: &Path) -> bool {
             }
         }
     }
-    !pids_named("vitral.exe").into_iter().any(inside)
+    !pids_named("vitralnt.exe").into_iter().any(inside)
 }
 
 /// O Vitral mantém este nome enquanto copia, move ou apaga arquivos.
 fn copying_files() -> bool {
     use windows::Win32::System::Threading::{OpenMutexW, SYNCHRONIZATION_SYNCHRONIZE};
     unsafe {
-        match OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, false, windows_core::w!("Local\\VitralArquivos")) {
+        match OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, false, windows_core::w!("Local\\VitralNTArquivos")) {
             Ok(h) => {
                 let _ = CloseHandle(h);
                 true
@@ -258,11 +258,11 @@ fn known_folder(id: &windows_core::GUID) -> Option<PathBuf> {
 }
 
 fn start_menu_link() -> Option<PathBuf> {
-    known_folder(&FOLDERID_Programs).map(|d| d.join("Vitral.lnk"))
+    known_folder(&FOLDERID_Programs).map(|d| d.join("VitralNT.lnk"))
 }
 
 fn desktop_link() -> Option<PathBuf> {
-    known_folder(&FOLDERID_Desktop).map(|d| d.join("Vitral.lnk"))
+    known_folder(&FOLDERID_Desktop).map(|d| d.join("VitralNT.lnk"))
 }
 
 fn make_link(lnk: &Path, target: &Path, workdir: &Path) -> bool {
@@ -272,7 +272,7 @@ fn make_link(lnk: &Path, target: &Path, workdir: &Path) -> bool {
             return false;
         }
         let _ = link.SetWorkingDirectory(&HSTRING::from(workdir.as_os_str()));
-        let _ = link.SetDescription(&HSTRING::from("Vitral"));
+        let _ = link.SetDescription(&HSTRING::from("VitralNT"));
         let _ = link.SetIconLocation(&HSTRING::from(target.as_os_str()), 0);
         let Ok(file) = link.cast::<IPersistFile>() else { return false };
         file.Save(&HSTRING::from(lnk.as_os_str()), true).is_ok()
@@ -305,7 +305,7 @@ fn read_run() -> Option<String> {
     let mut buf = [0u16; 1024];
     let mut size = (buf.len() * 2) as u32;
     let r = unsafe {
-        RegGetValueW(HKEY_CURRENT_USER, RUN, w!("Vitral"), RRF_RT_REG_SZ, None, Some(buf.as_mut_ptr().cast()), Some(&mut size))
+        RegGetValueW(HKEY_CURRENT_USER, RUN, w!("VitralNT"), RRF_RT_REG_SZ, None, Some(buf.as_mut_ptr().cast()), Some(&mut size))
     };
     if r.is_err() {
         return None;
@@ -322,14 +322,14 @@ pub fn autostart_on() -> bool {
 fn set_autostart(exe: &Path, on: bool) {
     if on {
         if let Some(k) = open_key(RUN) {
-            set_string(k, "Vitral", &format!("\"{}\" --inicio", exe.display()));
+            set_string(k, "VitralNT", &format!("\"{}\" --inicio", exe.display()));
             unsafe {
                 let _ = RegCloseKey(k);
             }
         }
     } else {
         unsafe {
-            let _ = RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN, w!("Vitral"));
+            let _ = RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN, w!("VitralNT"));
         }
     }
 }
@@ -343,11 +343,11 @@ fn dir_size_kb(dir: &Path) -> u32 {
 
 fn register_uninstall(dir: &Path) {
     let Some(k) = open_key(UNINSTALL) else { return };
-    let exe = dir.join("vitral.exe");
+    let exe = dir.join("vitralnt.exe");
     let setup = dir.join(SETUP_NAME);
-    set_string(k, "DisplayName", "Vitral");
+    set_string(k, "DisplayName", "VitralNT");
     set_string(k, "DisplayVersion", VERSION);
-    set_string(k, "Publisher", "Thiago Oliveira");
+    set_string(k, "Publisher", "VitralNT (baseado no Vitral, de Thiago Oliveira)");
     set_string(k, "DisplayIcon", &exe.display().to_string());
     set_string(k, "InstallLocation", &dir.display().to_string());
     set_string(k, "UninstallString", &format!("\"{}\" --desinstalar", setup.display()));
@@ -377,7 +377,7 @@ pub fn install(dir: &Path, opts: Options, step: &mut dyn FnMut(Step)) -> Result<
     let setup_target = dir.join(SETUP_NAME);
     let copy_setup = me.as_ref().is_some_and(|m| !same_file(m, &setup_target));
     let setup_bytes = if copy_setup { me.as_ref().and_then(|m| std::fs::read(m).ok()) } else { None };
-    for (name, bytes) in [("vitral.exe", Some(VITRAL)), ("vitral-guard.exe", Some(GUARD)), (SETUP_NAME, setup_bytes.as_deref())] {
+    for (name, bytes) in [("vitralnt.exe", Some(VITRAL)), ("vitralnt-guard.exe", Some(GUARD)), (SETUP_NAME, setup_bytes.as_deref())] {
         let Some(bytes) = bytes else { continue };
         write_file(&dir.join(name), bytes).map_err(|e| {
             log::error!("gravando {name}: {e}");
@@ -385,7 +385,7 @@ pub fn install(dir: &Path, opts: Options, step: &mut dyn FnMut(Step)) -> Result<
         })?;
     }
     step(Step::Shortcuts);
-    let exe = dir.join("vitral.exe");
+    let exe = dir.join("vitralnt.exe");
     if let Some(l) = start_menu_link() {
         make_link(&l, &exe, dir);
     }
@@ -448,15 +448,15 @@ pub fn uninstall(dir: &Path, opts: Options, step: &mut dyn FnMut(Step)) -> Resul
         let _ = RegDeleteTreeW(HKEY_CURRENT_USER, UNINSTALL);
         // Itens do botão direito do Explorer que o Vitral criou (conversor e "Vitral" dos programas).
         for key in [
-            w!("Software\\Classes\\*\\shell\\VitralConverter"),
-            w!("Software\\Classes\\Directory\\shell\\VitralConverter"),
-            w!("Software\\Classes\\exefile\\shell\\VitralApps"),
-            w!("Software\\Classes\\lnkfile\\shell\\VitralApps"),
+            w!("Software\\Classes\\*\\shell\\VitralNTConverter"),
+            w!("Software\\Classes\\Directory\\shell\\VitralNTConverter"),
+            w!("Software\\Classes\\exefile\\shell\\VitralNTApps"),
+            w!("Software\\Classes\\lnkfile\\shell\\VitralNTApps"),
         ] {
             let _ = RegDeleteTreeW(HKEY_CURRENT_USER, key);
         }
     }
-    for name in ["vitral.exe", "vitral-guard.exe", SETUP_NAME] {
+    for name in ["vitralnt.exe", "vitralnt-guard.exe", SETUP_NAME] {
         let p = dir.join(name);
         let mut tries = 0;
         while p.exists() && std::fs::remove_file(&p).is_err() && tries < 20 {
@@ -468,7 +468,7 @@ pub fn uninstall(dir: &Path, opts: Options, step: &mut dyn FnMut(Step)) -> Resul
     let _ = std::fs::remove_dir(dir);
     if opts.wipe_settings {
         if let Some(appdata) = std::env::var_os("APPDATA") {
-            let cfg = PathBuf::from(appdata).join("Vitral");
+            let cfg = PathBuf::from(appdata).join("VitralNT");
             log::info!("apagando as configurações em {}", cfg.display());
             let _ = std::fs::remove_dir_all(cfg);
         }
@@ -480,7 +480,7 @@ pub fn uninstall(dir: &Path, opts: Options, step: &mut dyn FnMut(Step)) -> Resul
 
 /// Abre o Vitral instalado.
 pub fn launch(dir: &Path) {
-    let exe = dir.join("vitral.exe");
+    let exe = dir.join("vitralnt.exe");
     let _ = std::process::Command::new(&exe).current_dir(dir).spawn();
 }
 
@@ -491,7 +491,7 @@ pub fn relaunch_from_temp(dir: &Path, args: &[String]) -> bool {
     if !me.parent().is_some_and(|p| same_dir(p, dir)) {
         return false;
     }
-    let tmp = std::env::temp_dir().join("vitral-desinstalar.exe");
+    let tmp = std::env::temp_dir().join("vitralnt-desinstalar.exe");
     if std::fs::copy(&me, &tmp).is_err() {
         return false;
     }

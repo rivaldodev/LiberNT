@@ -10,7 +10,10 @@ use windows::Win32::UI::WindowsAndMessaging::{PostMessageW, WM_APP};
 /// A resposta chegou: `take()`. wParam = 1 quando a pessoa acabou de ligar (responde sempre).
 pub const WM_APP_UPDATE: u32 = WM_APP + 71;
 const API: &str = "/repos/Wawrzenieck/Vitral/releases/latest";
-pub const PAGE: &str = "https://github.com/Wawrzenieck/Vitral/releases/latest";
+/// Página do projeto original (o VitralNT é uma adaptação dele).
+pub const PAGE: &str = "https://github.com/Wawrzenieck/Vitral";
+/// O VitralNT não tem versões publicadas; as do Vitral original não servem de atualização para ele.
+pub const ENABLED: bool = false;
 const EVERY: i64 = 24 * 60 * 60;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -44,7 +47,7 @@ pub fn check(hwnd: HWND, asked: bool) {
     }
     let h = hwnd.0 as isize;
     let run = move || {
-        let a = match vitral_core::http::get_with("api.github.com", API, "Vitral", &[("Accept", "application/vnd.github+json")], 512 * 1024) {
+        let a = match vitral_core::http::get_with("api.github.com", API, "VitralNT", &[("Accept", "application/vnd.github+json")], 512 * 1024) {
             Ok((status, body)) => answer(status, &body, env!("CARGO_PKG_VERSION")),
             Err(e) => {
                 log::info!("versão nova: sem resposta ({e})");

@@ -21,7 +21,7 @@ use windows::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindow
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows_core::{HSTRING, PCWSTR, w};
 
-const CLASS: PCWSTR = w!("VitralNavegador");
+const CLASS: PCWSTR = w!("VitralNTNavegador");
 const BACK: usize = 1;
 const FORWARD: usize = 2;
 const RELOAD: usize = 3;
@@ -111,7 +111,7 @@ fn create(owner: HWND, prints: bool) -> windows_core::Result<Browser> {
         let width = (960.0 * scale).round().min(work_w as f32 * 0.9) as i32;
         let height = (680.0 * scale).round().min(work_h as f32 * 0.9) as i32;
         let hwnd = CreateWindowExW(
-            WS_EX_TOPMOST | WS_EX_TOOLWINDOW, CLASS, w!("Navegador rápido — Vitral"), WS_OVERLAPPEDWINDOW,
+            WS_EX_TOPMOST | WS_EX_TOOLWINDOW, CLASS, w!("Navegador rápido — VitralNT"), WS_OVERLAPPEDWINDOW,
             work.left + (work_w - width) / 2, work.top + (work_h - height) / 2, width, height,
             Some(owner), None, Some(module), None,
         )?;

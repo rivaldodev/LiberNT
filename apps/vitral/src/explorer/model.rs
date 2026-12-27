@@ -286,8 +286,8 @@ mod tests {
 
     #[test]
     fn path_pieces() {
-        let c = crumbs(Path::new(r"D:\Code\Vitral"));
-        assert_eq!(c.iter().map(|x| x.0.as_str()).collect::<Vec<_>>(), ["D:", "Code", "Vitral"]);
+        let c = crumbs(Path::new(r"D:\Code\VitralNT"));
+        assert_eq!(c.iter().map(|x| x.0.as_str()).collect::<Vec<_>>(), ["D:", "Code", "VitralNT"]);
         assert_eq!(c[0].1, PathBuf::from(r"D:\"));
     }
 

@@ -39,7 +39,7 @@ const REOPEN_DELAY: Duration = Duration::from_secs(2);
 
 fn log(msg: &str) {
     let base = std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
-    let dir = base.join("Vitral").join("logs");
+    let dir = base.join("VitralNT").join("logs");
     let _ = std::fs::create_dir_all(&dir);
     let p = dir.join("vigia.log");
     if std::fs::metadata(&p).map(|m| m.len() > 256 * 1024).unwrap_or(false) {
@@ -62,7 +62,7 @@ fn vitral_window(pid: Option<u32>) -> Option<(HWND, u32)> {
             let s = &mut *(lp.0 as *mut S);
             let mut buf = [0u16; 32];
             let n = GetClassNameW(h, &mut buf);
-            if String::from_utf16_lossy(&buf[..n.max(0) as usize]) != "VitralIsland" {
+            if String::from_utf16_lossy(&buf[..n.max(0) as usize]) != "VitralNTIsland" {
                 return TRUE;
             }
             let mut p = 0u32;
@@ -99,7 +99,7 @@ fn give_back(why: &str, proc: Option<HANDLE>) -> bool {
     }
     if let Some(p) = proc {
         unsafe {
-            log("o Explorer não respondeu a tempo (o Vitral travado está no meio); fechando o Vitral");
+            log("o Explorer não respondeu a tempo (o VitralNT travado está no meio); fechando o VitralNT");
             let _ = TerminateProcess(p, handoff::EXIT_FORCE_STOP);
             let _ = WaitForSingleObject(p, 3000);
         }
@@ -155,11 +155,11 @@ fn reopen(exe: &std::path::Path, n: usize) -> Option<u32> {
     std::thread::sleep(REOPEN_DELAY);
     match std::process::Command::new(exe).arg("--reinicio").arg(n.to_string()).spawn() {
         Ok(c) => {
-            log(&format!("Vitral reaberto pelo vigia (pid {}, {n}ª vez nos últimos 10 min)", c.id()));
+            log(&format!("VitralNT reaberto pelo vigia (pid {}, {n}ª vez nos últimos 10 min)", c.id()));
             Some(c.id())
         }
         Err(e) => {
-            log(&format!("não deu para reabrir o Vitral: {e}"));
+            log(&format!("não deu para reabrir o VitralNT: {e}"));
             None
         }
     }
@@ -174,7 +174,7 @@ fn should_force_kill_hung(hung_elapsed: Option<Duration>, state_saved: bool, alr
 unsafe fn adopt_restarted(target_pid: u32, guard_ready_msg: u32) -> Option<u32> {
     unsafe {
         let Ok(proc) = OpenProcess(PROCESS_SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, false, target_pid) else {
-            log(&format!("nova instância do Vitral ({target_pid}) não está rodando; mantendo a barra visível"));
+            log(&format!("nova instância do VitralNT ({target_pid}) não está rodando; mantendo a barra visível"));
             handoff::clear();
             return None;
         };
@@ -191,14 +191,14 @@ unsafe fn adopt_restarted(target_pid: u32, guard_ready_msg: u32) -> Option<u32> 
                 }
             }
             if WaitForSingleObject(proc, 0) == WAIT_OBJECT_0 {
-                log(&format!("nova instância do Vitral ({target_pid}) encerrou antes de responder; mantendo a barra visível"));
+                log(&format!("nova instância do VitralNT ({target_pid}) encerrou antes de responder; mantendo a barra visível"));
                 break;
             }
             if let Some((h, found_pid)) = vitral_window(Some(target_pid)) {
                 if found_pid == target_pid && responds(h) {
                     handoff::clear();
                     if guard_ready_msg != 0 && PostMessageW(Some(h), guard_ready_msg, WPARAM(target_pid as usize), LPARAM(0)).is_ok() {
-                        log(&format!("nova instância do Vitral ({target_pid}) confirmada e respondendo; continuando de vigia"));
+                        log(&format!("nova instância do VitralNT ({target_pid}) confirmada e respondendo; continuando de vigia"));
                         adopted = Some(target_pid);
                     } else {
                         log("não deu para confirmar a passagem de bastão; mantendo a barra visível");
@@ -211,7 +211,7 @@ unsafe fn adopt_restarted(target_pid: u32, guard_ready_msg: u32) -> Option<u32> 
         let _ = CloseHandle(proc);
         if adopted.is_none() {
             handoff::clear();
-            log(&format!("nova instância do Vitral ({target_pid}) não respondeu a tempo; mantendo a barra visível"));
+            log(&format!("nova instância do VitralNT ({target_pid}) não respondeu a tempo; mantendo a barra visível"));
         }
         adopted
     }
@@ -234,7 +234,7 @@ fn main() {
         if RegisterHotKey(None, 1, MOD_CONTROL | MOD_ALT | MOD_SHIFT | MOD_NOREPEAT, VK_F12.0 as u32).is_err() {
             log("atalho de emergência Ctrl+Alt+Shift+F12 indisponível (outro programa usa)");
         }
-        let restored_msg = RegisterWindowMessageW(w!("VitralBarraDevolvida"));
+        let restored_msg = RegisterWindowMessageW(w!("VitralNTBarraDevolvida"));
         let guard_ready_msg = RegisterWindowMessageW(handoff::GUARD_READY_MSG);
         let mut pid = pid.or_else(|| vitral_window(None).map(|(_, p)| p));
         log(&format!("vigia iniciado, acompanhando o processo {pid:?}"));
@@ -242,7 +242,7 @@ fn main() {
         loop {
             let Some(p) = pid else { break };
             let Ok(proc) = OpenProcess(PROCESS_SYNCHRONIZE | PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION, false, p) else {
-                give_back("o Vitral não está rodando", None);
+                give_back("o VitralNT não está rodando", None);
                 break;
             };
             let exe = process_exe(proc);
@@ -254,7 +254,7 @@ fn main() {
             let exit_code = GetExitCodeProcess(proc, &mut exit_code).is_ok().then_some(exit_code);
             let _ = CloseHandle(proc);
             // Segurança em primeiro lugar: devolve a barra antes de a nova instância alterar o Explorer.
-            let restored = give_back("o Vitral fechou", None);
+            let restored = give_back("o VitralNT fechou", None);
             // E as cores normais da tela, se a luz noturna tinha ficado aplicada.
             if vitral_shell::gamma::reset_if_flagged() {
                 log("cores da tela devolvidas ao normal (luz noturna)");
@@ -267,12 +267,12 @@ fn main() {
                     let shutting_down = GetSystemMetrics(SM_SHUTTINGDOWN) != 0;
                     let code = exit_code.map(|c| format!("0x{c:08X}")).unwrap_or_else(|| "?".into());
                     if should_reopen(exit_code, hung_killed, shutting_down, reopens.len()) {
-                        log(&format!("o Vitral caiu (código {code}{}); reabrindo", if hung_killed { ", travado" } else { "" }));
+                        log(&format!("o VitralNT caiu (código {code}{}); reabrindo", if hung_killed { ", travado" } else { "" }));
                         reopens.push(Instant::now());
                         exe.as_deref().and_then(|e| reopen(e, reopens.len())).and_then(|np| adopt_restarted(np, guard_ready_msg))
                     } else {
                         if !shutting_down && (hung_killed || exit_code.is_some_and(is_crash)) {
-                            log(&format!("o Vitral caiu (código {code}), mas já foi reaberto {MAX_REOPENS} vezes em 10 min; deixo a barra do Windows"));
+                            log(&format!("o VitralNT caiu (código {code}), mas já foi reaberto {MAX_REOPENS} vezes em 10 min; deixo a barra do Windows"));
                         }
                         None
                     }
@@ -306,7 +306,7 @@ unsafe fn wait_loop(proc: HANDLE, pid: u32, restored_msg: u32) -> Option<bool> {
                             let mut res = 0usize;
                             let ok = SendMessageTimeoutW(h, restored_msg, WPARAM(0), LPARAM(0), SMTO_ABORTIFHUNG, 2000, Some(&mut res)).0 != 0;
                             if !ok {
-                                log("o Vitral não respondeu ao atalho; fechando o Vitral");
+                                log("o VitralNT não respondeu ao atalho; fechando o VitralNT");
                                 let _ = TerminateProcess(proc, handoff::EXIT_FORCE_STOP);
                             }
                         }
@@ -323,15 +323,15 @@ unsafe fn wait_loop(proc: HANDLE, pid: u32, restored_msg: u32) -> Option<bool> {
                     if responds(h) {
                         if hung_since.take().is_some() {
                             force_killed = false;
-                            log("o Vitral voltou a responder");
+                            log("o VitralNT voltou a responder");
                         }
                     } else if hung_since.is_none() {
                         hung_since = Some(Instant::now());
                         // Mostra e tenta devolver a barra sem matar ainda, para o vigia interno poder reiniciar aos 15 s.
-                        give_back("o Vitral parou de responder", None);
+                        give_back("o VitralNT parou de responder", None);
                     } else if should_force_kill_hung(hung_since.map(|t| t.elapsed()), taskbar::saved().is_some(), force_killed) {
                         force_killed = true;
-                        give_back("o Vitral continuou sem responder", Some(proc));
+                        give_back("o VitralNT continuou sem responder", Some(proc));
                     }
                 }
             }

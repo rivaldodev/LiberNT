@@ -23,7 +23,7 @@ use vitral_productivity::weather::{self, Weather};
 /// Chegaram dados do clima ou da agenda.
 pub const WM_APP_PROD: u32 = WM_APP + 44;
 
-const UA: &str = "Vitral/0.1 (app de desktop para Windows)";
+const UA: &str = "VitralNT/0.1 (app de desktop para Windows)";
 const REFRESH: Duration = Duration::from_secs(30 * 60);
 
 #[derive(Default)]

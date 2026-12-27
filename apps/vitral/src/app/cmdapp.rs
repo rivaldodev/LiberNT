@@ -46,7 +46,7 @@ impl App {
     pub(super) fn desk_temp(&mut self) {
         let mut dir = self.settings.get("pasta_temporaria").unwrap_or_default().to_string();
         if dir.is_empty() || !std::path::Path::new(&dir).is_dir() {
-            let name = format!("{} (Vitral)", tr("Temporário"));
+            let name = format!("{} (VitralNT)", tr("Temporário"));
             match crate::deskgroups::ensure_temp(&name) {
                 Some(p) => {
                     dir = p.to_string_lossy().into_owned();

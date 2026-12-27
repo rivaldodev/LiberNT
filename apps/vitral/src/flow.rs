@@ -411,7 +411,7 @@ impl Flow {
     }
 
     pub fn save(&self) {
-        let mut out = String::from("# Vitral Flow: ligada|quando|se|então|texto\n");
+        let mut out = String::from("# VitralNT Flow: ligada|quando|se|então|texto\n");
         for r in &self.rules {
             out.push_str(&r.to_line());
             out.push('\n');

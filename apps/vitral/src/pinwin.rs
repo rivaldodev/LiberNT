@@ -13,7 +13,7 @@ use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{HSTRING, PCWSTR, w};
 
-const CLASS: PCWSTR = w!("VitralPin");
+const CLASS: PCWSTR = w!("VitralNTPin");
 
 struct Pin {
     hwnd: HWND,
@@ -61,7 +61,7 @@ pub fn show(path: &Path) -> bool {
         let Ok(hwnd) = CreateWindowExW(
             WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
             CLASS,
-            w!("Captura fixada — Vitral"),
+            w!("Captura fixada — VitralNT"),
             WS_POPUP | WS_BORDER,
             x,
             y,

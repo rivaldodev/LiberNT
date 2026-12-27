@@ -415,7 +415,7 @@ impl Server {
             return true;
         }
         let text = crate::text::trf("O celular ({}) quer pegar o texto copiado neste computador. Permitir por 10 minutos?", &ip.to_string());
-        let title = vitral_core::i18n::tr("Vitral — celular");
+        let title = vitral_core::i18n::tr("VitralNT — celular");
         let answer = unsafe {
             MessageBoxW(None, &windows::core::HSTRING::from(text), &windows::core::HSTRING::from(title.as_ref()), MB_YESNO | MB_ICONQUESTION | MB_TOPMOST | MB_SETFOREGROUND)
         };
@@ -582,7 +582,7 @@ pub fn received_dir() -> PathBuf {
         })
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
-    let dir = base.join("Vitral (celular)");
+    let dir = base.join("VitralNT (celular)");
     let _ = std::fs::create_dir_all(&dir);
     dir
 }
@@ -601,7 +601,7 @@ pub fn received_dir_for(name: &str) -> PathBuf {
         s
     });
     let Some(base) = base else { return received_dir() };
-    let dir = PathBuf::from(base).join("Vitral (celular)");
+    let dir = PathBuf::from(base).join("VitralNT (celular)");
     if std::fs::create_dir_all(&dir).is_err() {
         return received_dir();
     }

@@ -1,8 +1,0 @@
-# Manifesto do winget (versão). Para publicar: troque os campos marcados com TROCAR em
-# Vitral.Vitral.installer.yaml e envie esta pasta para github.com/microsoft/winget-pkgs
-# em manifests/v/Vitral/Vitral/<versão>/ (veja LEIA-ME.md).
-PackageIdentifier: Vitral.Vitral
-PackageVersion: 0.10.0
-DefaultLocale: pt-BR
-ManifestType: version
-ManifestVersion: 1.6.0

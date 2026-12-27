@@ -18,7 +18,7 @@ fn main() {
     payload();
     println!("cargo:rerun-if-changed=setup.rc");
     println!("cargo:rerun-if-changed=setup.manifest");
-    println!("cargo:rerun-if-changed=../../packaging/icone/vitral.ico");
+    println!("cargo:rerun-if-changed=../../packaging/icone/vitralnt.ico");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }
@@ -51,7 +51,7 @@ fn payload() {
         PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("..").join("..").join("target").join("release")
     });
     let dir = dir.canonicalize().unwrap_or(dir);
-    for f in ["vitral.exe", "vitral-guard.exe"] {
+    for f in ["vitralnt.exe", "vitralnt-guard.exe"] {
         let p = dir.join(f);
         println!("cargo:rerun-if-changed={}", p.display());
         if !p.exists() {

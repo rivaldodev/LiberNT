@@ -175,7 +175,7 @@ pub fn human(bytes: u64) -> String {
 }
 
 fn report_path(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join("Vitral");
+    let dir = std::env::temp_dir().join("VitralNT");
     let _ = std::fs::create_dir_all(&dir);
     dir.join(name)
 }

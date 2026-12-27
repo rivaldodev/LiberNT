@@ -229,7 +229,7 @@ pub fn is_app_window(h: HWND, own_pid: u32) -> bool {
         GetWindowThreadProcessId(h, Some(&mut pid));
         // Das nossas, só o explorador de arquivos é uma janela "de verdade".
         if pid == own_pid {
-            return class_name(h) == "VitralArquivos";
+            return class_name(h) == "VitralNTArquivos";
         }
         !matches!(class_name(h).as_str(), "Progman" | "WorkerW" | "Shell_TrayWnd" | "Shell_SecondaryTrayWnd")
     }
@@ -1376,7 +1376,7 @@ pub fn all_apps() -> Vec<(String, String)> {
 /// Vitral. Estando lá, o programa aparece na grade de apps, na busca e no próprio Iniciar do Windows.
 pub fn portable_dir() -> Option<std::path::PathBuf> {
     let base = std::env::var_os("APPDATA")?;
-    Some(Path::new(&base).join("Microsoft\\Windows\\Start Menu\\Programs\\Vitral - apps portáteis"))
+    Some(Path::new(&base).join("Microsoft\\Windows\\Start Menu\\Programs\\VitralNT - apps portáteis"))
 }
 
 /// Tipos de arquivo que podem virar um app da grade.
@@ -1412,7 +1412,7 @@ pub fn add_portable(file: &Path) -> Result<(String, String), &'static str> {
     if !ok {
         return Err("O Windows não deixou criar o atalho.");
     }
-    log::info!("apps: {name} posto nos apps do Vitral");
+    log::info!("apps: {name} posto nos apps do VitralNT");
     Ok((name, target.unwrap_or_else(|| file.to_string_lossy().into_owned())))
 }
 

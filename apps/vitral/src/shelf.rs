@@ -142,7 +142,7 @@ pub struct ClipImage {
 }
 
 pub fn images_dir() -> PathBuf {
-    std::env::temp_dir().join("Vitral").join("copias")
+    std::env::temp_dir().join("VitralNT").join("copias")
 }
 
 /// Apaga as imagens guardadas (ao abrir e ao fechar o Vitral).

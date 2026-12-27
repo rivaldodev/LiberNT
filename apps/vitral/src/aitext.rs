@@ -102,7 +102,7 @@ pub fn take() -> Option<(usize, Result<String, String>)> {
 
 // ---------- janela do resultado ----------
 
-const CLASS: PCWSTR = w!("VitralIATexto");
+const CLASS: PCWSTR = w!("VitralNTIATexto");
 const ID_EDIT: usize = 10;
 const ID_COPY: usize = 11;
 const ID_PASTE: usize = 12;
@@ -150,7 +150,7 @@ pub fn show(owner: HWND, source: HWND, action: usize, text: &str) {
         let (w, h) = (px(520.0), px(360.0));
         let x = (p.x - w / 2).clamp(work.left + px(8.0), work.right - w - px(8.0));
         let y = (p.y + px(16.0)).clamp(work.top + px(8.0), work.bottom - h - px(8.0));
-        let title = HSTRING::from(format!("{} — Vitral", tr(ACTIONS[action.min(ACTIONS.len() - 1)].0)));
+        let title = HSTRING::from(format!("{} — VitralNT", tr(ACTIONS[action.min(ACTIONS.len() - 1)].0)));
         let Ok(hwnd) = CreateWindowExW(
             WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
             CLASS,

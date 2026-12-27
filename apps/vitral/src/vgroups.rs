@@ -15,7 +15,7 @@ use windows::Win32::UI::Shell::{DragAcceptFiles, DragFinish, DragQueryFileW, HDR
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{HSTRING, PCWSTR, w};
 
-const CLASS: PCWSTR = w!("VitralGrupoVirtual");
+const CLASS: PCWSTR = w!("VitralNTGrupoVirtual");
 const CELL_W: i32 = 84;
 const CELL_H: i32 = 78;
 const TITLE_H: i32 = 30;
@@ -296,7 +296,7 @@ fn menu(hwnd: HWND, x: i32, y: i32) {
             }
             (3, _) => {
                 let text = HSTRING::from(tr("Apagar este grupo? Os arquivos não são apagados, só o painel.").as_ref());
-                let title = HSTRING::from("Vitral");
+                let title = HSTRING::from("VitralNT");
                 if MessageBoxW(Some(hwnd), &text, &title, MB_YESNO | MB_ICONQUESTION) == IDYES {
                     // Fechar a janela já a tira da lista (e solta os ícones); depois guarda.
                     let _ = DestroyWindow(hwnd);

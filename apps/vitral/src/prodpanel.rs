@@ -583,7 +583,7 @@ pub fn draw_cal_extra(c: &Ctx, dw: &IDWriteFactory, pw: f32, y: f32, hits: &mut 
         hits.push((PHit::SetupCancel, cancel));
         y += 42.0;
         c.white(0.4);
-        text::draw(c.d2d, &c.fonts.small, c.brush, "O Vitral só usa a internet para clima, agenda e letras.", sr(c, rect(pad, y, pw - pad * 2.0, 16.0)));
+        text::draw(c.d2d, &c.fonts.small, c.brush, "O VitralNT só usa a internet para clima, agenda e letras.", sr(c, rect(pad, y, pw - pad * 2.0, 16.0)));
         return y + 16.0 + pad;
     }
     let today = now_min().div_euclid(1440);

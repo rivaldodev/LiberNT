@@ -162,7 +162,7 @@ fn place_on(hmon: HMONITOR, scale: f32) -> RECT {
 pub fn run(opts: Options, start: Instant) -> i32 {
     unsafe {
         let hinst: HINSTANCE = GetModuleHandleW(None).unwrap_or_default().into();
-        let class = w!("VitralGlassLab");
+        let class = w!("VitralNTGlassLab");
         let wc = WNDCLASSEXW {
             cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
             lpfnWndProc: Some(wndproc),
@@ -183,7 +183,7 @@ pub fn run(opts: Options, start: Instant) -> i32 {
         let hwnd = match CreateWindowExW(
             WS_EX_NOREDIRECTIONBITMAP | WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE,
             class,
-            w!("Vitral - Laboratório do Vidro"),
+            w!("VitralNT - Laboratório do Vidro"),
             WS_POPUP,
             r.left,
             r.top,

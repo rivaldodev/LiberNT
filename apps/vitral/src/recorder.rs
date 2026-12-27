@@ -28,9 +28,9 @@ pub enum Kind {
 }
 
 const KEY: COLORREF = COLORREF(0x00FF00FF);
-const SEL_CLASS: PCWSTR = w!("VitralRecSelect");
-const FRAME_CLASS: PCWSTR = w!("VitralRecFrame");
-const CTRL_CLASS: PCWSTR = w!("VitralRecCtrl");
+const SEL_CLASS: PCWSTR = w!("VitralNTRecSelect");
+const FRAME_CLASS: PCWSTR = w!("VitralNTRecFrame");
+const CTRL_CLASS: PCWSTR = w!("VitralNTRecCtrl");
 const BORDER: i32 = 3;
 /// GIF passa de alguns MB rápido: até 60 s. Vídeo: até 30 min.
 const GIF_MAX: Duration = Duration::from_secs(60);
@@ -98,7 +98,7 @@ pub fn start(main: HWND, kind: Kind) -> bool {
         let Ok(hwnd) = CreateWindowExW(
             WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_LAYERED,
             SEL_CLASS,
-            w!("Gravar tela — Vitral"),
+            w!("Gravar tela — VitralNT"),
             WS_POPUP,
             x,
             y,
@@ -304,7 +304,7 @@ fn videos_dir() -> PathBuf {
         })
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
-    base.join("Vitral")
+    base.join("VitralNT")
 }
 
 /// A janela visível logo abaixo da tela escura, no ponto (sem a sombra invisível do Windows).
@@ -370,7 +370,7 @@ fn shot(r: RECT) {
     for a in px.chunks_exact_mut(4) {
         a[3] = 255;
     }
-    let dir = std::env::temp_dir().join("Vitral").join("capturas");
+    let dir = std::env::temp_dir().join("VitralNT").join("capturas");
     let _ = std::fs::create_dir_all(&dir);
     let out = dir.join(format!("{} {}.png", vitral_core::i18n::tr("Captura"), stamp()));
     if vitral_convert::save_png(&out, w as u32, h as u32, px).is_ok() {
@@ -421,7 +421,7 @@ fn begin(r: RECT, kind: Kind) {
         let Ok(ctrl) = CreateWindowExW(
             WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
             CTRL_CLASS,
-            w!("Parar gravação — Vitral"),
+            w!("Parar gravação — VitralNT"),
             WS_POPUP,
             cx,
             cy,

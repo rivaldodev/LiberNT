@@ -61,7 +61,7 @@ mod explorerapp;
 mod extrasapp;
 use flowapp::Payload;
 
-pub const CLASS_NAME: PCWSTR = w!("VitralIsland");
+pub const CLASS_NAME: PCWSTR = w!("VitralNTIsland");
 
 const TIMER_FULLSCREEN: usize = 1;
 /// Transição da luz noturna (liga/desliga aos poucos).
@@ -687,7 +687,7 @@ pub fn run(opts: Options, start: Instant) -> i32 {
         let fails = if tests { 0 } else { start_count() };
         let safe_mode = fails >= 2;
         if safe_mode {
-            log::warn!("MODO DE SEGURANÇA: o Vitral falhou {fails} vezes seguidas ao abrir; abrindo sem esconder a barra e com vidro estático");
+            log::warn!("MODO DE SEGURANÇA: o VitralNT falhou {fails} vezes seguidas ao abrir; abrindo sem esconder a barra e com vidro estático");
         }
 
         let all = sys::monitors();
@@ -699,7 +699,7 @@ pub fn run(opts: Options, start: Instant) -> i32 {
         let hwnd = match CreateWindowExW(
             WS_EX_NOREDIRECTIONBITMAP | WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE,
             CLASS_NAME,
-            w!("Vitral"),
+            w!("VitralNT"),
             WS_POPUP,
             r.left,
             r.top,
@@ -910,7 +910,7 @@ pub fn run(opts: Options, start: Instant) -> i32 {
             guard: None,
             tray_hook: None,
             msg_taskbar_created: RegisterWindowMessageW(w!("TaskbarCreated")),
-            msg_bar_returned: RegisterWindowMessageW(w!("VitralBarraDevolvida")),
+            msg_bar_returned: RegisterWindowMessageW(w!("VitralNTBarraDevolvida")),
             msg_guard_ready: RegisterWindowMessageW(vitral_shell::handoff::GUARD_READY_MSG),
             safe_mode,
             only_island: false,
@@ -1058,9 +1058,9 @@ pub fn run(opts: Options, start: Instant) -> i32 {
             let prev = app.settings.get("versao").map(String::from);
             if prev.as_deref() != Some(now_v) {
                 if let Some(p) = prev {
-                    log::info!("Vitral atualizado: {p} → {now_v}");
+                    log::info!("VitralNT atualizado: {p} → {now_v}");
                     let text = crate::text::trf("Nova versão {}", now_v);
-                    app.island.show_popup(Popup::Agent { name: "Vitral".into(), working: false, text }, Instant::now());
+                    app.island.show_popup(Popup::Agent { name: "VitralNT".into(), working: false, text }, Instant::now());
                 }
                 app.settings.set("versao", now_v);
                 app.save_settings();
@@ -1107,7 +1107,7 @@ pub fn run(opts: Options, start: Instant) -> i32 {
         }
         if recovered.is_some() && !tests {
             use vitral_core::i18n::tr;
-            app.cmd_popup(tr("Configurações recuperadas").into_owned(), tr("O arquivo estava estragado; o Vitral usou a cópia guardada.").into_owned());
+            app.cmd_popup(tr("Configurações recuperadas").into_owned(), tr("O arquivo estava estragado; o VitralNT usou a cópia guardada.").into_owned());
         }
         let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
         log::info!("ilha pronta no monitor {:?} (escala {scale})", sys::monitor_info(hmon).rcMonitor);
@@ -2277,7 +2277,7 @@ impl App {
                 log::warn!("celular: não deu para abrir a porta {port}: {e}");
                 let msg = HSTRING::from(format!("Não deu para ligar o celular: a porta {port} está ocupada ou bloqueada.\n\n{e}"));
                 unsafe {
-                    let _ = MessageBoxW(Some(self.hwnd), &msg, w!("Vitral"), MB_OK | MB_ICONWARNING);
+                    let _ = MessageBoxW(Some(self.hwnd), &msg, w!("VitralNT"), MB_OK | MB_ICONWARNING);
                 }
                 false
             }
@@ -2826,7 +2826,7 @@ impl App {
                 let _ = windows::Win32::System::ProcessStatus::EmptyWorkingSet(me);
             }
         }
-        log::info!("modo jogo {}", if on { "ligado: Vitral em segundo plano" } else { "desligado" });
+        log::info!("modo jogo {}", if on { "ligado: VitralNT em segundo plano" } else { "desligado" });
         if !on {
             self.dirty = true;
         }
@@ -2973,7 +2973,7 @@ impl App {
         if vitral_shell::handoff::guard_running() {
             return;
         }
-        let Some(exe) = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join("vitral-guard.exe"))) else { return };
+        let Some(exe) = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join("vitralnt-guard.exe"))) else { return };
         match std::process::Command::new(&exe).arg("--pid").arg(std::process::id().to_string()).spawn() {
             Ok(c) => {
                 log::info!("vigia ligado (pid {})", c.id());
@@ -3053,7 +3053,7 @@ impl App {
         self.bar_paused = true;
         if self.taskbar_hidden {
             self.unhook_tray();
-            log::info!("a barra foi devolvida pelo vigia; fica à mostra até o Vitral abrir de novo");
+            log::info!("a barra foi devolvida pelo vigia; fica à mostra até o VitralNT abrir de novo");
             self.taskbar_hidden = false;
             for d in self.dock.iter_mut().chain(&mut self.extra_docks) {
                 d.taskbar_hidden = false;
@@ -3769,7 +3769,7 @@ impl App {
                     }
                     self.sync_regions();
                 }
-                crate::text::trf(if pin { "{} está no dock e nos apps do Vitral." } else { "{} agora está nos apps do Vitral." }, &name)
+                crate::text::trf(if pin { "{} está no dock e nos apps do VitralNT." } else { "{} agora está nos apps do VitralNT." }, &name)
             }
             Err(why) => vitral_core::i18n::tr(why).into_owned(),
         };
@@ -3906,7 +3906,7 @@ impl App {
                 if self.search_key != want {
                     let msg = windows::core::HSTRING::from(format!("O atalho {want} já é usado por outro programa.\nA busca continua em: {}", if self.search_key.is_empty() { "botão da lupa na barra" } else { self.search_key }));
                     unsafe {
-                        let _ = MessageBoxW(Some(self.hwnd), &msg, w!("Vitral"), MB_OK | MB_ICONINFORMATION);
+                        let _ = MessageBoxW(Some(self.hwnd), &msg, w!("VitralNT"), MB_OK | MB_ICONINFORMATION);
                     }
                 }
             }
@@ -5572,7 +5572,7 @@ impl App {
             "agentes" => {
                 let now = Instant::now();
                 use crate::agents::State;
-                self.agents.update("Codex", "Vitral", "demo-1", State::Working, now - Duration::from_secs(240));
+                self.agents.update("Codex", "VitralNT", "demo-1", State::Working, now - Duration::from_secs(240));
                 self.agents.update("Claude Code", "Loja", "demo-2", State::Waiting, now - Duration::from_secs(120));
                 self.agents.update("Codex", "Site", "demo-3", State::Working, now - Duration::from_secs(60));
                 self.agents.update("Gemini", "Catálogo", "demo-4", State::Done, now);
@@ -5624,7 +5624,7 @@ impl App {
                     b.demo_panel(&g.gpu, topbar::PanelKind::Weather, 0);
                 }
             }
-            "dock-falha" => crate::apps::launch("C:\\Vitral-teste\\nao-existe.exe"),
+            "dock-falha" => crate::apps::launch("C:\\VitralNT-teste\\nao-existe.exe"),
             "dock-lupa" => {
                 if let Some(d) = &mut self.dock {
                     d.demo_hover(0.42);
@@ -5637,7 +5637,7 @@ impl App {
             "temporizador-aberta" => {
                 self.start_timer(25);
                 self.island.timer = Some((Instant::now() + Duration::from_secs(17 * 60 + 42), Duration::from_secs(25 * 60)));
-                self.agents.update("Claude Code", "Vitral", "", crate::agents::State::Working, Instant::now() - Duration::from_secs(4 * 60));
+                self.agents.update("Claude Code", "VitralNT", "", crate::agents::State::Working, Instant::now() - Duration::from_secs(4 * 60));
                 self.island.agents_working = 1;
                 self.island.agents_shown = 1;
                 self.island.pinned = true;
@@ -5809,11 +5809,11 @@ impl App {
             let pf = if self.print_visible { MF_STRING | MF_CHECKED } else { MF_STRING };
             let _ = AppendMenuW(menu, pf, CMD_PRINT, &crate::text::tw("Aparecer nos prints"));
             let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
-            let _ = AppendMenuW(menu, MF_STRING, CMD_PREFERENCES, &crate::text::tw("Configurações do Vitral\tCtrl+Alt+Shift+S"));
+            let _ = AppendMenuW(menu, MF_STRING, CMD_PREFERENCES, &crate::text::tw("Configurações do VitralNT\tCtrl+Alt+Shift+S"));
             crate::menu::set_icon(menu, CMD_PREFERENCES, '\u{E713}');
             let _ = AppendMenuW(menu, MF_STRING, CMD_HIDE, &crate::text::tw("Esconder a ilha\tCtrl+Alt+Shift+I"));
             crate::menu::set_icon(menu, CMD_HIDE, '\u{ED1A}');
-            let _ = AppendMenuW(menu, MF_STRING, CMD_QUIT, &crate::text::tw("Sair do Vitral\tCtrl+Alt+Shift+Q"));
+            let _ = AppendMenuW(menu, MF_STRING, CMD_QUIT, &crate::text::tw("Sair do VitralNT\tCtrl+Alt+Shift+Q"));
             crate::menu::set_icon(menu, CMD_QUIT, '\u{E7E8}');
             if let Ok(pc) = CreatePopupMenu() {
                 let _ = AppendMenuW(pc, MF_STRING, CMD_PC_SLEEP, &crate::text::tw("Suspender"));
@@ -6144,7 +6144,7 @@ impl App {
             (Action::SunWindows, state(flag("sol_tema_windows", false))),
             (Action::Accent, match self.settings.get("destaque") { Some("windows") => "Do Windows", Some("papel") => "Do papel de parede", _ => "Azul" }),
             (Action::Usage, usage.as_str()),
-            (Action::UpdateCheck, state(flag("avisar_versao", true))),
+            (Action::UpdateCheck, "Abrir"),
             (Action::Export, "Exportar"),
             (Action::Import, "Importar"),
             (Action::RestoreSettings, "Restaurar"),
@@ -6371,7 +6371,7 @@ impl App {
         let capture = self.capture.as_ref().map_or_else(|| tr("Vidro estático"), |c| c.kind().label().into());
 
         let mut out = format!(
-            "Vitral {} · {} ({})\n{}: {:.1} MB  ·  CPU {:.1}%\n\n",
+            "VitralNT {} · {} ({})\n{}: {:.1} MB  ·  CPU {:.1}%\n\n",
             env!("CARGO_PKG_VERSION"), os.label(), os.build,
             tr("RAM privada"), mb(mem.private_working_set), cpu,
         );
@@ -6505,7 +6505,7 @@ impl App {
             }
         };
         log::info!("reiniciada sozinha: {name}");
-        self.cmd_popup(format!("{} {}", tr("Reiniciado:"), tr(name)), tr("O resto do Vitral continuou aberto").into_owned());
+        self.cmd_popup(format!("{} {}", tr("Reiniciado:"), tr(name)), tr("O resto do VitralNT continuou aberto").into_owned());
         self.redraw_everything();
     }
 
@@ -6519,16 +6519,16 @@ impl App {
 
     /// Cópia de tudo: confere, pergunta e abre o Vitral de novo com ela.
     fn import_everything(&mut self, dir: &std::path::Path, src: &std::path::Path) {
-        let ask = "Trocar as configurações, o dock, os temas, as regras, as notas e as tarefas pelos desta cópia? O Vitral fecha e abre de novo. O que você tem agora fica guardado na pasta antes-de-importar.\n\nUse só cópias suas: as regras podem abrir programas.";
+        let ask = "Trocar as configurações, o dock, os temas, as regras, as notas e as tarefas pelos desta cópia? O VitralNT fecha e abre de novo. O que você tem agora fica guardado na pasta antes-de-importar.\n\nUse só cópias suas: as regras podem abrir programas.";
         unsafe {
-            if MessageBoxW(Some(self.hwnd), &crate::text::tw(ask), w!("Vitral"), MB_YESNO | MB_ICONQUESTION) != IDYES {
+            if MessageBoxW(Some(self.hwnd), &crate::text::tw(ask), w!("VitralNT"), MB_YESNO | MB_ICONQUESTION) != IDYES {
                 return;
             }
         }
         let Some(n) = crate::fullbackup::stage(dir, src) else {
             log::warn!("importação: arquivo inválido ou estragado");
             unsafe {
-                let _ = MessageBoxW(Some(self.hwnd), &crate::text::tw("Este arquivo não é uma cópia do Vitral ou está estragado. Nada mudou."), w!("Vitral"), MB_OK | MB_ICONWARNING);
+                let _ = MessageBoxW(Some(self.hwnd), &crate::text::tw("Este arquivo não é uma cópia do VitralNT ou está estragado. Nada mudou."), w!("VitralNT"), MB_OK | MB_ICONWARNING);
             }
             return;
         };
@@ -6900,7 +6900,7 @@ impl App {
                         }
                     };
                     unsafe {
-                        let _ = MessageBoxW(Some(self.hwnd), &HSTRING::from(text), w!("Vitral"), MB_OK | icon);
+                        let _ = MessageBoxW(Some(self.hwnd), &HSTRING::from(text), w!("VitralNT"), MB_OK | icon);
                     }
                 }
                 return;
@@ -6919,12 +6919,12 @@ impl App {
                         self.sync_toasts();
                         self.redraw_everything();
                         log::info!("configurações restauradas da cópia de {date}");
-                        format!("{} {date}. {}", tr("Configurações restauradas da cópia de"), tr("As de agora ficaram em config.antes-de-restaurar.ini. Algumas mudanças aparecem quando o Vitral abrir de novo."))
+                        format!("{} {date}. {}", tr("Configurações restauradas da cópia de"), tr("As de agora ficaram em config.antes-de-restaurar.ini. Algumas mudanças aparecem quando o VitralNT abrir de novo."))
                     }
-                    None => tr("Não há uma cópia diferente das configurações de agora. O Vitral guarda uma por dia (as 7 últimas).").into_owned(),
+                    None => tr("Não há uma cópia diferente das configurações de agora. O VitralNT guarda uma por dia (as 7 últimas).").into_owned(),
                 };
                 unsafe {
-                    let _ = MessageBoxW(Some(self.hwnd), &HSTRING::from(msg), w!("Vitral"), MB_OK | MB_ICONINFORMATION);
+                    let _ = MessageBoxW(Some(self.hwnd), &HSTRING::from(msg), w!("VitralNT"), MB_OK | MB_ICONINFORMATION);
                 }
                 self.sync_preferences();
                 return;
@@ -6956,8 +6956,8 @@ impl App {
                                 unsafe {
                                     let _ = MessageBoxW(
                                         Some(self.hwnd),
-                                        &crate::text::tw("Configurações importadas. Algumas mudanças aparecem quando o Vitral abrir de novo."),
-                                        w!("Vitral"),
+                                        &crate::text::tw("Configurações importadas. Algumas mudanças aparecem quando o VitralNT abrir de novo."),
+                                        w!("VitralNT"),
                                         MB_OK | MB_ICONINFORMATION,
                                     );
                                 }
@@ -7176,9 +7176,7 @@ impl App {
                 self.apply_window_keys();
             }
             UpdateCheck => {
-                self.toggle_preference("avisar_versao", true);
-                self.sync_new_version();
-                self.check_version(true);
+                crate::apps::launch(crate::updates::PAGE);
             }
             TweakReset => {
                 for (_, key, _, _, def) in TWEAK_ROWS {
@@ -7210,7 +7208,7 @@ impl App {
 
     /// O pontinho da engrenagem e o "Baixar a versão X" do menu ficam até a pessoa atualizar.
     fn sync_new_version(&mut self) {
-        let v = self.settings.get("versao_nova").filter(|v| self.settings.get_bool("avisar_versao", true) && crate::updates::newer(v)).map(str::to_string);
+        let v = self.settings.get("versao_nova").filter(|v| crate::updates::ENABLED && self.settings.get_bool("avisar_versao", true) && crate::updates::newer(v)).map(str::to_string);
         if let Some(b) = &mut self.topbar
             && b.new_version != v
         {
@@ -7221,7 +7219,7 @@ impl App {
 
     /// Pergunta se há versão nova: uma vez por dia, só com a opção ligada (ou já, se `asked`).
     fn check_version(&mut self, asked: bool) {
-        if !self.settings.get_bool("avisar_versao", true) || self.opts.demo.is_some() || self.opts.quit_after.is_some() {
+        if !crate::updates::ENABLED || !self.settings.get_bool("avisar_versao", true) || self.opts.demo.is_some() || self.opts.quit_after.is_some() {
             return;
         }
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
@@ -7248,8 +7246,8 @@ impl App {
             }
             Some(a) if asked => {
                 let text = match a {
-                    Answer::NotPublic => "O Vitral ainda não tem versões públicas para comparar.",
-                    Answer::Failed => "Sem resposta agora. O Vitral tenta de novo amanhã.",
+                    Answer::NotPublic => "O VitralNT ainda não tem versões públicas para comparar.",
+                    Answer::Failed => "Sem resposta agora. O VitralNT tenta de novo amanhã.",
                     _ => "Você já está na versão mais nova.",
                 };
                 self.cmd_popup(tr("Avisar quando sair versão nova").into_owned(), tr(text).into_owned());
@@ -8808,7 +8806,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
                     Some(Ok(path)) => {
                         log::info!("gravação salva: {}", path.display());
                         let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-                        a.cmd_popup(tr("Gravação salva em Vídeos › Vitral").into_owned(), name);
+                        a.cmd_popup(tr("Gravação salva em Vídeos › VitralNT").into_owned(), name);
                         let _ = std::os::windows::process::CommandExt::raw_arg(&mut std::process::Command::new("explorer.exe"), format!("/select,\"{}\"", path.display())).spawn();
                     }
                     Some(Err(e)) => {

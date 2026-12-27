@@ -16,9 +16,9 @@ pub const EXIT_RESTART: u32 = 42;
 /// Código de saída para encerramento forçado, emergência ou falha ao abrir a nova instância.
 pub const EXIT_FORCE_STOP: u32 = 3;
 /// Mutex nomeado do `vitral-guard.exe`.
-pub const GUARD_MUTEX: PCWSTR = w!("Local\\VitralGuard");
+pub const GUARD_MUTEX: PCWSTR = w!("Local\\VitralNTGuard");
 /// Mensagem enviada pelo `vitral-guard` à nova instância após devolver a barra e confirmar o PID.
-pub const GUARD_READY_MSG: PCWSTR = w!("VitralVigiaPronto");
+pub const GUARD_READY_MSG: PCWSTR = w!("VitralNTVigiaPronto");
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Handoff {
@@ -29,12 +29,12 @@ pub struct Handoff {
 /// Arquivo de coordenação de reinício (mesma pasta do `barra.txt`).
 pub fn handoff_file() -> PathBuf {
     let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
-    base.join("Vitral").join("reinicio.txt")
+    base.join("VitralNT").join("reinicio.txt")
 }
 
 pub fn format(h: Handoff) -> String {
     format!(
-        "# Passagem de bastão do reinício automático do Vitral.\nde={}\npara={}\n",
+        "# Passagem de bastão do reinício automático do VitralNT.\nde={}\npara={}\n",
         h.from_pid, h.to_pid
     )
 }
