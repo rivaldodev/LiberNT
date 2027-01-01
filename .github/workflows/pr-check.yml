@@ -88,7 +88,10 @@ jobs:
       run: |
         . "$HOME/.local/opt/rosbe/rosbe-env.sh"
         git rev-parse HEAD
-        ninja -C "$OUT" kernelbase shcore shlwapi advapi32_apitest shcore_winetest shlwapi_winetest
+        # Master does not build this test with GCC (-Werror=missing-braces); only this check works around it
+        sed -i 's/= SECURITY_NT_AUTHORITY;/= {SECURITY_NT_AUTHORITY};/' modules/rostests/apitests/advapi32/MaximumAllowedServiceAccess.c
+        git diff --stat
+        ninja -k0 -C "$OUT" kernelbase shcore shlwapi advapi32_apitest shcore_winetest shlwapi_winetest
 
     - name: Collect the libraries and test programs
       run: |
